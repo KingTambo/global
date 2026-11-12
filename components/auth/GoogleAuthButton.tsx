@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AUTH_NEXT_COOKIE, safeNextPath } from "@/lib/auth-redirect";
 import { CANONICAL_PRODUCTION_ORIGIN } from "@/lib/site";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -27,13 +28,6 @@ function GoogleIcon() {
   );
 }
 
-function safeNextPath(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) {
-    return "/metasearch";
-  }
-  return next;
-}
-
 /** Keep OAuth on www so cookies and redirects match production. */
 function authCallbackOrigin(): string {
   const host = window.location.hostname;
@@ -41,6 +35,11 @@ function authCallbackOrigin(): string {
     return CANONICAL_PRODUCTION_ORIGIN;
   }
   return window.location.origin;
+}
+
+function rememberNextPath(next: string) {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${AUTH_NEXT_COOKIE}=${encodeURIComponent(next)}; Path=/; Max-Age=600; SameSite=Lax${secure}`;
 }
 
 export default function GoogleAuthButton({
@@ -59,7 +58,9 @@ export default function GoogleAuthButton({
     try {
       const supabase = createSupabaseBrowserClient();
       const next = safeNextPath(nextPath);
-      const redirectTo = `${authCallbackOrigin()}/auth/callback?next=${encodeURIComponent(next)}`;
+      rememberNextPath(next);
+      // No query string — Supabase allow lists often reject ?next= and fall back to Site URL.
+      const redirectTo = `${authCallbackOrigin()}/auth/callback`;
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo },
