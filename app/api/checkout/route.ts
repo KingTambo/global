@@ -25,12 +25,14 @@ export async function POST() {
       data: { user },
     } = await supabase.auth.getUser();
 
-    const userMetadata = user
-      ? {
-          supabase_user_id: user.id,
-          user_id: user.id,
-        }
-      : {};
+    const metadata: Record<string, string> = {
+      app: "vovavoyage",
+      plan: "annual",
+    };
+    if (user?.id) {
+      metadata.supabase_user_id = user.id;
+      metadata.user_id = user.id;
+    }
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
@@ -41,17 +43,9 @@ export async function POST() {
       cancel_url: `${siteUrl}/paywall?membership=cancelled`,
       ...(user?.id ? { client_reference_id: user.id } : {}),
       ...(user?.email ? { customer_email: user.email } : {}),
-      metadata: {
-        app: "vovavoyage",
-        plan: "annual",
-        ...userMetadata,
-      },
+      metadata,
       subscription_data: {
-        metadata: {
-          app: "vovavoyage",
-          plan: "annual",
-          ...userMetadata,
-        },
+        metadata,
       },
     });
 
