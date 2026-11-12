@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CANONICAL_PRODUCTION_ORIGIN } from "@/lib/site";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 function GoogleIcon() {
@@ -33,6 +34,15 @@ function safeNextPath(next: string | null | undefined): string {
   return next;
 }
 
+/** Keep OAuth on www so cookies and redirects match production. */
+function authCallbackOrigin(): string {
+  const host = window.location.hostname;
+  if (host === "vovavoyage.com" || host === "www.vovavoyage.com") {
+    return CANONICAL_PRODUCTION_ORIGIN;
+  }
+  return window.location.origin;
+}
+
 export default function GoogleAuthButton({
   label,
   nextPath,
@@ -49,7 +59,7 @@ export default function GoogleAuthButton({
     try {
       const supabase = createSupabaseBrowserClient();
       const next = safeNextPath(nextPath);
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const redirectTo = `${authCallbackOrigin()}/auth/callback?next=${encodeURIComponent(next)}`;
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo },
