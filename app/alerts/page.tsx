@@ -15,10 +15,32 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AlertsPage() {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+function one(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export default async function AlertsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+
   return (
     <article className="landing-page">
-      <AlertsPanel />
+      <AlertsPanel
+        initialRoute={{
+          from: one(params.from),
+          to: one(params.to),
+          fromCode: one(params.fromCode),
+          toCode: one(params.toCode),
+          cabins: one(params.cabins),
+          months: one(params.months),
+        }}
+      />
     </article>
   );
 }

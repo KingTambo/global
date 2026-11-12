@@ -4,6 +4,7 @@ import {
   FormEvent,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -16,21 +17,13 @@ import {
   toAirportSelection,
   type AirportResult,
 } from "@/lib/airport-search";
-import { saveFlightSearch } from "@/lib/flight-searches";
 import {
-  savePendingFlightSearch,
-  type PendingFlightSearch,
-} from "@/lib/pending-flight-search";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+  ALERT_CABIN_OPTIONS,
+  sortMonthValues,
+  type AlertCabinClass,
+} from "@/lib/price-alerts";
 import type { AirportSelection } from "@/lib/types";
-import LandingDatesField, {
-  LandingTripTypeField,
-  type LandingTripType,
-} from "@/components/landing/LandingDatesField";
-import LandingCabinField, {
-  type LandingCabinClass,
-} from "@/components/landing/LandingCabinField";
-import LandingPassengersField from "@/components/landing/LandingPassengersField";
+import AlertMonthRangeField from "@/components/alerts/AlertMonthRangeField";
 
 function PinIcon() {
   return (
@@ -59,21 +52,129 @@ function ArrowIcon() {
   );
 }
 
-function SearchIcon() {
+type SearchStep = "route" | "cabin" | "dates";
+type AirportFieldKey = "origin" | "destination";
+type OpenPanel = AirportFieldKey | "cabin" | null;
+
+const STEP_ORDER: SearchStep[] = ["route", "cabin", "dates"];
+
+function SeatIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
-      <path d="M16.5 16.5 21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 10.5V7.8A2.8 2.8 0 0 1 8.8 5h6.4A2.8 2.8 0 0 1 18 7.8v2.7"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M5 14.5h14v2.2a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 16.7v-2.2Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M8 18.5v1.5M16 18.5v1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
 
-type SearchStep = "route" | "cabin" | "trip" | "dates" | "passengers";
-type AirportFieldKey = "origin" | "destination";
-type DateTarget = "departure" | "return";
-type OpenPanel = AirportFieldKey | DateTarget | "cabin" | "passengers" | null;
+function formatCabinSelection(cabins: AlertCabinClass[]): string {
+  if (cabins.length === 0) return "Select cabin";
+  if (cabins.includes("business") && cabins.includes("first")) return "Business & First";
+  if (cabins.includes("business")) return "Business";
+  return "First";
+}
 
-const STEP_ORDER: SearchStep[] = ["route", "cabin", "trip", "dates", "passengers"];
+function LandingCabinMultiField({
+  cabinClasses,
+  open,
+  onOpen,
+  onClose,
+  onToggle,
+}: {
+  cabinClasses: AlertCabinClass[];
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  onToggle: (cabin: AlertCabinClass) => void;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [open, onClose]);
+
+  return (
+    <div
+      ref={wrapRef}
+      className={`landing-search-field landing-search-field--cabin${open ? " is-open" : ""}`}
+    >
+      <button
+        type="button"
+        className="landing-cabin-trigger"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        onClick={() => {
+          if (open) onClose();
+          else onOpen();
+        }}
+      >
+        <span className="landing-search-icon" aria-hidden="true">
+          <SeatIcon />
+        </span>
+        <span className="landing-search-content">
+          <span className="landing-search-label">Cabin</span>
+          <span
+            className={`landing-search-input${cabinClasses.length === 0 ? " is-placeholder" : ""}`}
+          >
+            {formatCabinSelection(cabinClasses)}
+          </span>
+        </span>
+      </button>
+
+      {open ? (
+        <div className="landing-cabin-panel landing-cabin-panel--multi" role="listbox" aria-multiselectable="true" aria-label="Cabin class">
+          <p className="landing-cabin-hint">Select one or both</p>
+          <ul>
+            {ALERT_CABIN_OPTIONS.map((option) => {
+              const selected = cabinClasses.includes(option.value);
+              return (
+                <li key={option.value}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    className={selected ? "is-active" : undefined}
+                    onClick={() => onToggle(option.value)}
+                  >
+                    <span>{option.label}</span>
+                    <span className={`landing-cabin-check${selected ? " is-on" : ""}`} aria-hidden="true">
+                      {selected ? "✓" : ""}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function defaultTravelMonths(): string[] {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + 1);
+  return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`];
+}
 
 function LandingAirportField({
   fieldKey,
@@ -81,6 +182,7 @@ function LandingAirportField({
   placeholder,
   display,
   open,
+  excludeIata,
   onOpen,
   onClose,
   onChange,
@@ -90,6 +192,7 @@ function LandingAirportField({
   placeholder: string;
   display: string;
   open: boolean;
+  excludeIata?: string;
   onOpen: () => void;
   onClose: () => void;
   onChange: (selection: AirportSelection | null, display: string) => void;
@@ -101,6 +204,14 @@ function LandingAirportField({
   const [showingPopular, setShowingPopular] = useState(false);
   const [noMatch, setNoMatch] = useState(false);
   const [searching, setSearching] = useState(false);
+
+  const filterResults = useCallback(
+    (airports: AirportResult[]) => {
+      if (!excludeIata) return airports;
+      return airports.filter((airport) => airport.iata !== excludeIata);
+    },
+    [excludeIata],
+  );
 
   useEffect(() => {
     setQuery(display);
@@ -121,13 +232,13 @@ function LandingAirportField({
     setSearching(true);
     setNoMatch(false);
     try {
-      const popular = await getPopularAirports(8);
-      setResults(popular);
+      const popular = filterResults(await getPopularAirports(12));
+      setResults(popular.slice(0, 8));
       setShowingPopular(true);
     } finally {
       setSearching(false);
     }
-  }, []);
+  }, [filterResults]);
 
   const runSearch = useCallback(
     async (value: string) => {
@@ -138,14 +249,15 @@ function LandingAirportField({
       setSearching(true);
       setShowingPopular(false);
       try {
-        const matches = await searchAirports(value, 8);
-        setResults(matches);
-        setNoMatch(matches.length === 0);
+        const matches = filterResults(await searchAirports(value, 12));
+        const limited = matches.slice(0, 8);
+        setResults(limited);
+        setNoMatch(limited.length === 0);
       } finally {
         setSearching(false);
       }
     },
-    [loadPopular],
+    [filterResults, loadPopular],
   );
 
   const selectAirport = (airport: AirportResult) => {
@@ -244,7 +356,7 @@ function LandingAirportField({
 }
 
 export default function FlightSearchWidget({
-  requireAuth = true,
+  requireAuth: _requireAuth = true,
 }: {
   requireAuth?: boolean;
 } = {}) {
@@ -254,25 +366,56 @@ export default function FlightSearchWidget({
   const [destinationDisplay, setDestinationDisplay] = useState("");
   const [origin, setOrigin] = useState<AirportSelection | null>(null);
   const [destination, setDestination] = useState<AirportSelection | null>(null);
-  const [cabinClass, setCabinClass] = useState<LandingCabinClass>("economy");
-  const [tripType, setTripType] = useState<LandingTripType>("return");
-  const [departureDate, setDepartureDate] = useState("");
-  const [returnDate, setReturnDate] = useState("");
-  const [adults, setAdults] = useState(1);
-  const [childrenCount, setChildrenCount] = useState(0);
+  const [cabinClasses, setCabinClasses] = useState<AlertCabinClass[]>([]);
+  const [travelMonths, setTravelMonths] = useState<string[]>(defaultTravelMonths);
   const [openPanel, setOpenPanel] = useState<OpenPanel>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!openPanel) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [openPanel]);
+    if (step !== "cabin") return;
+    setOpenPanel("cabin");
+  }, [step]);
+
+  const minMonth = useMemo(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  }, []);
+
+  function toggleCabin(cabin: AlertCabinClass) {
+    setCabinClasses((prev) => {
+      if (prev.includes(cabin)) {
+        return prev.filter((item) => item !== cabin);
+      }
+      return ALERT_CABIN_OPTIONS.map((option) => option.value).filter(
+        (value) => value === cabin || prev.includes(value),
+      );
+    });
+  }
+
+  function buildAlertsUrl(): string {
+    const params = new URLSearchParams();
+    if (originDisplay) params.set("from", originDisplay);
+    if (destinationDisplay) params.set("to", destinationDisplay);
+    if (origin?.iata) params.set("fromCode", origin.iata);
+    if (destination?.iata) params.set("toCode", destination.iata);
+    if (cabinClasses.length) params.set("cabins", cabinClasses.join(","));
+    if (travelMonths.length) params.set("months", travelMonths.join(","));
+    return `/alerts?${params.toString()}`;
+  }
+
+  function goToAlerts() {
+    if (!origin?.iata || !destination?.iata || cabinClasses.length === 0) return;
+    if (travelMonths.length === 0) return;
+    setOpenPanel(null);
+    setSubmitting(true);
+    router.push(buildAlertsUrl());
+  }
 
   function goNext() {
+    if (step === "dates") {
+      goToAlerts();
+      return;
+    }
     const index = STEP_ORDER.indexOf(step);
     if (index < STEP_ORDER.length - 1) {
       setOpenPanel(null);
@@ -290,106 +433,26 @@ export default function FlightSearchWidget({
 
   function canAdvance() {
     if (step === "route") {
-      return Boolean(
-        (origin?.iata || originDisplay.trim()) &&
-          (destination?.iata || destinationDisplay.trim()),
-      );
+      return Boolean(origin?.iata && destination?.iata);
     }
-    if (step === "cabin") return Boolean(cabinClass);
-    if (step === "trip") return Boolean(tripType);
+    if (step === "cabin") return cabinClasses.length > 0;
     if (step === "dates") {
-      if (!departureDate) return false;
-      if (tripType === "return") return Boolean(returnDate);
-      return true;
+      return travelMonths.length > 0;
     }
-    return true;
-  }
-
-  function buildPendingSearch(): PendingFlightSearch {
-    return {
-      originIata: origin?.iata ?? "",
-      originDisplay,
-      destinationIata: destination?.iata ?? "",
-      destinationDisplay,
-      cabinClass,
-      tripType,
-      departureDate,
-      returnDate: tripType === "return" ? returnDate : "",
-      adults,
-      children: childrenCount,
-    };
-  }
-
-  function buildFlightsUrl(pending: PendingFlightSearch): string {
-    const params = new URLSearchParams();
-    if (pending.originDisplay) params.set("from", pending.originDisplay);
-    if (pending.destinationDisplay) params.set("to", pending.destinationDisplay);
-    if (pending.originIata) params.set("fromCode", pending.originIata);
-    if (pending.destinationIata) params.set("toCode", pending.destinationIata);
-    if (pending.departureDate) params.set("depart", pending.departureDate);
-    if (pending.returnDate) params.set("return", pending.returnDate);
-    params.set("adults", String(pending.adults));
-    params.set("children", String(pending.children));
-    params.set("cabin", pending.cabinClass);
-    params.set("trip", pending.tripType);
-    return `/flights?${params.toString()}`;
-  }
-
-  async function finishSearch() {
-    if (submitting) return;
-    setSubmitting(true);
-
-    const pending = buildPendingSearch();
-
-    if (!requireAuth) {
-      router.push(buildFlightsUrl(pending));
-      setSubmitting(false);
-      return;
-    }
-
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        savePendingFlightSearch(pending);
-        router.push("/auth/login?next=/metasearch");
-        return;
-      }
-
-      await saveFlightSearch(supabase, user.id, pending);
-      router.push(buildFlightsUrl(pending));
-    } catch {
-      savePendingFlightSearch(pending);
-      router.push("/auth/login?next=/metasearch");
-    } finally {
-      setSubmitting(false);
-    }
+    return false;
   }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (step !== "passengers") {
-      if (canAdvance()) goNext();
-      return;
-    }
-    void finishSearch();
+    if (canAdvance()) goNext();
   }
 
-  const isFinalStep = step === "passengers";
-
   return (
-    <form className="landing-search" onSubmit={onSubmit} aria-label="Search flights">
+    <form className="landing-search" onSubmit={onSubmit} aria-label="Set a price alert">
       <input type="hidden" name="origin_iata" value={origin?.iata ?? ""} />
       <input type="hidden" name="destination_iata" value={destination?.iata ?? ""} />
-      <input type="hidden" name="cabin_class" value={cabinClass} />
-      <input type="hidden" name="trip_type" value={tripType} />
-      <input type="hidden" name="departure_date" value={departureDate} />
-      <input type="hidden" name="return_date" value={returnDate} />
-      <input type="hidden" name="adults" value={adults} />
-      <input type="hidden" name="children" value={childrenCount} />
+      <input type="hidden" name="cabin_classes" value={cabinClasses.join(",")} />
+      <input type="hidden" name="travel_months" value={travelMonths.join(",")} />
       <div className="landing-search-bar landing-search-bar--stepped">
         {step !== "route" ? (
           <button
@@ -418,11 +481,15 @@ export default function FlightSearchWidget({
               placeholder="City or airport"
               display={originDisplay}
               open={openPanel === "origin"}
+              excludeIata={destination?.iata}
               onOpen={() => setOpenPanel("origin")}
               onClose={() => setOpenPanel(null)}
               onChange={(selection, display) => {
                 setOrigin(selection);
                 setOriginDisplay(display);
+                if (selection?.iata) {
+                  window.setTimeout(() => setOpenPanel("destination"), 0);
+                }
               }}
             />
             <LandingAirportField
@@ -431,6 +498,7 @@ export default function FlightSearchWidget({
               placeholder="Where to?"
               display={destinationDisplay}
               open={openPanel === "destination"}
+              excludeIata={origin?.iata}
               onOpen={() => setOpenPanel("destination")}
               onClose={() => setOpenPanel(null)}
               onChange={(selection, display) => {
@@ -442,66 +510,37 @@ export default function FlightSearchWidget({
         ) : null}
 
         {step === "cabin" ? (
-          <LandingCabinField
-            cabinClass={cabinClass}
+          <LandingCabinMultiField
+            cabinClasses={cabinClasses}
             open={openPanel === "cabin"}
             onOpen={() => setOpenPanel("cabin")}
             onClose={() => setOpenPanel(null)}
-            onChange={setCabinClass}
-          />
-        ) : null}
-
-        {step === "trip" ? (
-          <LandingTripTypeField
-            tripType={tripType}
-            onChange={(next) => {
-              setTripType(next);
-              if (next === "one-way") setReturnDate("");
-            }}
+            onToggle={toggleCabin}
           />
         ) : null}
 
         {step === "dates" ? (
-          <LandingDatesField
-            tripType={tripType}
-            departureDate={departureDate}
-            returnDate={returnDate}
-            openTarget={
-              openPanel === "departure" || openPanel === "return" ? openPanel : null
-            }
-            onOpenTarget={(target) => setOpenPanel(target)}
-            onClose={() => setOpenPanel(null)}
-            onDatesChange={(nextDeparture, nextReturn) => {
-              setDepartureDate(nextDeparture);
-              setReturnDate(nextReturn);
+          <AlertMonthRangeField
+            variant="landing"
+            months={travelMonths}
+            minMonth={minMonth}
+            onChange={(nextMonths) => {
+              setTravelMonths(sortMonthValues(nextMonths));
             }}
           />
         ) : null}
 
-        {step === "passengers" ? (
-          <LandingPassengersField
-            adults={adults}
-            childrenCount={childrenCount}
-            open={openPanel === "passengers"}
-            onOpen={() => setOpenPanel("passengers")}
-            onClose={() => setOpenPanel(null)}
-            onAdultsChange={setAdults}
-            onChildrenChange={setChildrenCount}
-          />
-        ) : null}
-
         <button
-          type={isFinalStep ? "submit" : "button"}
+          type="button"
           className="btn btn-primary landing-search-btn"
-          aria-label={isFinalStep ? "Search" : "Next"}
-          disabled={(!isFinalStep && !canAdvance()) || submitting}
+          aria-label={step === "dates" ? "Continue to alert" : "Next"}
+          disabled={!canAdvance() || submitting}
           onClick={(event) => {
-            if (isFinalStep) return;
             event.preventDefault();
             if (canAdvance()) goNext();
           }}
         >
-          {isFinalStep ? <SearchIcon /> : <ArrowIcon />}
+          <ArrowIcon />
         </button>
       </div>
     </form>

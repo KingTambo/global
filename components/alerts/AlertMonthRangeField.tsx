@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { formatTravelMonths, sortMonthValues } from "@/lib/price-alerts";
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -15,23 +16,27 @@ function toMonthValue(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
-function formatMonthValue(value: string): string {
-  const parsed = parseMonthValue(value);
-  if (!parsed) return "Select";
-  return `${MONTH_SHORT[parsed.month - 1]} ${parsed.year}`;
-}
-
-function formatRange(start: string, end: string): string {
+function monthsBetween(start: string, end: string): string[] {
   const a = parseMonthValue(start);
   const b = parseMonthValue(end);
-  if (!a || !b) return "Choose months";
-  if (a.year === b.year && a.month === b.month) {
-    return `${MONTH_SHORT[a.month - 1]} ${a.year}`;
+  if (!a || !b) return sortMonthValues([start, end]);
+
+  let year = a.year;
+  let month = a.month;
+  const endYear = b.year;
+  const endMonth = b.month;
+  const values: string[] = [];
+
+  while (year < endYear || (year === endYear && month <= endMonth)) {
+    values.push(toMonthValue(year, month));
+    month += 1;
+    if (month > 12) {
+      month = 1;
+      year += 1;
+    }
   }
-  if (a.year === b.year) {
-    return `${MONTH_SHORT[a.month - 1]} – ${MONTH_SHORT[b.month - 1]} ${a.year}`;
-  }
-  return `${MONTH_SHORT[a.month - 1]} ${a.year} – ${MONTH_SHORT[b.month - 1]} ${b.year}`;
+
+  return values;
 }
 
 function ChevronLeftIcon() {
@@ -59,22 +64,29 @@ function CalendarIcon() {
   );
 }
 
+type MonthMode = "one" | "range";
+
 export default function AlertMonthRangeField({
-  start,
-  end,
+  months,
   minMonth,
   onChange,
+  variant = "alerts",
 }: {
-  start: string;
-  end: string;
+  months: string[];
   minMonth: string;
-  onChange: (start: string, end: string) => void;
+  onChange: (months: string[]) => void;
+  variant?: "alerts" | "landing";
 }) {
+  const selected = useMemo(() => sortMonthValues(months), [months]);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [mode, setMode] = useState<MonthMode>("one");
   const [pickStep, setPickStep] = useState<"start" | "end">("start");
-  const [draftStart, setDraftStart] = useState(start);
-  const [viewYear, setViewYear] = useState(() => parseMonthValue(start)?.year ?? new Date().getFullYear());
+  const [draftStart, setDraftStart] = useState(selected[0] || "");
+  const [draftEnd, setDraftEnd] = useState(selected[selected.length - 1] || "");
+  const [viewYear, setViewYear] = useState(
+    () => parseMonthValue(selected[0] || minMonth)?.year ?? new Date().getFullYear(),
+  );
 
   const min = useMemo(() => parseMonthValue(minMonth), [minMonth]);
   const minYear = min?.year ?? new Date().getFullYear();
@@ -85,21 +97,26 @@ export default function AlertMonthRangeField({
 
   useEffect(() => {
     if (!open) return;
-    setDraftStart(start);
+    const nextMode: MonthMode = selected.length > 1 ? "range" : "one";
+    setMode(nextMode);
+    setDraftStart(selected[0] || "");
+    setDraftEnd(selected[selected.length - 1] || selected[0] || "");
     setPickStep("start");
-    setViewYear(parseMonthValue(start)?.year ?? new Date().getFullYear());
-  }, [open, start]);
+    setViewYear(parseMonthValue(selected[0] || minMonth)?.year ?? new Date().getFullYear());
+  }, [open, selected, minMonth]);
 
   useEffect(() => {
     if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    root.classList.add("alerts-month-modal-open");
+    document.body.classList.add("alerts-month-modal-open");
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      root.classList.remove("alerts-month-modal-open");
+      document.body.classList.remove("alerts-month-modal-open");
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -108,25 +125,45 @@ export default function AlertMonthRangeField({
     setOpen(false);
   }
 
+  function setMonthMode(next: MonthMode) {
+    setMode(next);
+    setPickStep("start");
+    setDraftStart("");
+    setDraftEnd("");
+  }
+
   function selectMonth(monthIndex: number) {
     const value = toMonthValue(viewYear, monthIndex + 1);
     if (minMonth && value < minMonth) return;
 
-    if (pickStep === "start") {
+    if (mode === "one") {
       setDraftStart(value);
-      setPickStep("end");
-      onChange(value, value);
+      setDraftEnd(value);
+      onChange([value]);
+      setOpen(false);
       return;
     }
 
-    if (value < draftStart) {
-      onChange(value, draftStart);
-    } else {
-      onChange(draftStart, value);
+    if (pickStep === "start") {
+      setDraftStart(value);
+      setDraftEnd(value);
+      setPickStep("end");
+      return;
     }
+
+    const start = value < draftStart ? value : draftStart;
+    const end = value < draftStart ? draftStart : value;
+    setDraftStart(start);
+    setDraftEnd(end);
+    onChange(monthsBetween(start, end));
     setPickStep("start");
     setOpen(false);
   }
+
+  const rangeStart = draftStart;
+  const rangeEnd = mode === "range" && pickStep === "end" ? draftStart : draftEnd;
+
+  const label = formatTravelMonths(selected);
 
   const modal =
     open && mounted
@@ -145,23 +182,25 @@ export default function AlertMonthRangeField({
               aria-label="Choose travel months"
             >
               <div className="alerts-month-modal-header">
-                <div>
-                  <p className="alerts-month-prompt">
-                    {pickStep === "start" ? "Choose the first month" : "Choose the last month"}
-                  </p>
-                  <div className="alerts-month-summary">
-                    <span className={draftStart ? "is-set" : ""}>
-                      {formatMonthValue(draftStart || start)}
-                    </span>
-                    <span className="alerts-month-summary-sep">→</span>
-                    <span className={pickStep === "end" || end !== draftStart ? "is-set" : ""}>
-                      {pickStep === "end" ? "…" : formatMonthValue(end)}
-                    </span>
-                  </div>
+                <p className="alerts-month-prompt">Pick a month</p>
+                <div className="alerts-month-mode" role="group" aria-label="Selection type">
+                  <button
+                    type="button"
+                    className={`alerts-month-mode-btn${mode === "one" ? " is-selected" : ""}`}
+                    aria-pressed={mode === "one"}
+                    onClick={() => setMonthMode("one")}
+                  >
+                    One month
+                  </button>
+                  <button
+                    type="button"
+                    className={`alerts-month-mode-btn${mode === "range" ? " is-selected" : ""}`}
+                    aria-pressed={mode === "range"}
+                    onClick={() => setMonthMode("range")}
+                  >
+                    Range
+                  </button>
                 </div>
-                <button type="button" className="alerts-month-modal-close" onClick={close}>
-                  Done
-                </button>
               </div>
 
               <div className="alerts-month-nav">
@@ -186,14 +225,12 @@ export default function AlertMonthRangeField({
               </div>
 
               <div className="alerts-month-grid" role="grid" aria-label={`Months in ${viewYear}`}>
-                {MONTH_SHORT.map((label, index) => {
+                {MONTH_SHORT.map((monthLabel, index) => {
                   const value = toMonthValue(viewYear, index + 1);
                   const disabled = Boolean(minMonth && value < minMonth);
-                  const rangeStart = draftStart || start;
-                  const rangeEnd = pickStep === "end" ? rangeStart : end;
-                  const isSingle = rangeStart === rangeEnd && value === rangeStart;
-                  const isStart = value === rangeStart;
-                  const isEnd = value === rangeEnd && !isSingle;
+                  const isSingle = Boolean(rangeStart && rangeStart === rangeEnd && value === rangeStart);
+                  const isStart = Boolean(rangeStart && value === rangeStart);
+                  const isEnd = Boolean(rangeEnd && value === rangeEnd && !isSingle);
                   const inRange = Boolean(
                     rangeStart && rangeEnd && value > rangeStart && value < rangeEnd,
                   );
@@ -216,7 +253,7 @@ export default function AlertMonthRangeField({
                       disabled={disabled}
                       onClick={() => selectMonth(index)}
                     >
-                      {label}
+                      {monthLabel}
                     </button>
                   );
                 })}
@@ -227,9 +264,34 @@ export default function AlertMonthRangeField({
         )
       : null;
 
+  if (variant === "landing") {
+    return (
+      <div
+        className={`landing-search-field landing-search-field--window${open ? " is-open" : ""}`}
+      >
+        <button
+          type="button"
+          className="landing-cabin-trigger"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          <span className="landing-search-icon" aria-hidden="true">
+            <CalendarIcon />
+          </span>
+          <span className="landing-search-content">
+            <span className="landing-search-label">Travel anytime</span>
+            <span className="landing-search-input">{label}</span>
+          </span>
+        </button>
+        {modal}
+      </div>
+    );
+  }
+
   return (
     <div className={`alerts-month-field${open ? " is-open" : ""}`}>
-      <span className="alerts-field-label">Travel anytime between</span>
+      <span className="alerts-field-label">Travel months</span>
       <button
         type="button"
         className="alerts-month-trigger"
@@ -240,7 +302,7 @@ export default function AlertMonthRangeField({
         <span className="alerts-month-trigger-icon" aria-hidden="true">
           <CalendarIcon />
         </span>
-        <span className="alerts-month-trigger-text">{formatRange(start, end)}</span>
+        <span className="alerts-month-trigger-text">{label}</span>
       </button>
       {modal}
     </div>

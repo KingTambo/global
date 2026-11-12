@@ -1,6 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type PriceAlertStatus = "watching" | "paused" | "triggered";
+export type AlertCabinClass = "business" | "first";
+
+export const ALERT_CABIN_OPTIONS: Array<{ value: AlertCabinClass; label: string }> = [
+  { value: "business", label: "Business" },
+  { value: "first", label: "First" },
+];
 
 export type PriceAlert = {
   id: string;
@@ -9,6 +15,8 @@ export type PriceAlert = {
   origin_display: string | null;
   destination_iata: string | null;
   destination_display: string | null;
+  cabin_classes: AlertCabinClass[];
+  travel_months: string[];
   window_start: string;
   window_end: string;
   target_price: number;
@@ -22,11 +30,106 @@ export type CreatePriceAlertInput = {
   originDisplay?: string | null;
   destinationIata?: string | null;
   destinationDisplay?: string | null;
-  windowStart: string;
-  windowEnd: string;
+  cabinClasses: AlertCabinClass[];
+  travelMonths: string[];
   targetPrice: number;
   currency?: string;
 };
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function sortMonthValues(values: string[]): string[] {
+  return [...new Set(values.filter((value) => /^\d{4}-\d{2}$/.test(value)))].sort();
+}
+
+export function normalizeTravelMonths(
+  values: string[] | null | undefined,
+  fallbackStart?: string,
+  fallbackEnd?: string,
+): string[] {
+  const fromValues = sortMonthValues(values ?? []);
+  if (fromValues.length > 0) return fromValues;
+
+  const start = fallbackStart?.slice(0, 7);
+  const end = fallbackEnd?.slice(0, 7);
+  if (start && end && /^\d{4}-\d{2}$/.test(start) && /^\d{4}-\d{2}$/.test(end)) {
+    return sortMonthValues([start, end]);
+  }
+  if (start && /^\d{4}-\d{2}$/.test(start)) return [start];
+  return [];
+}
+
+export function monthsToWindow(months: string[]): { start: string; end: string } | null {
+  const sorted = sortMonthValues(months);
+  if (sorted.length === 0) return null;
+  return {
+    start: monthValueToStartDate(sorted[0]),
+    end: monthValueToEndDate(sorted[sorted.length - 1]),
+  };
+}
+
+function isContiguousMonths(sorted: string[]): boolean {
+  if (sorted.length <= 1) return true;
+  for (let i = 1; i < sorted.length; i += 1) {
+    const prev = sorted[i - 1].split("-").map(Number);
+    const curr = sorted[i].split("-").map(Number);
+    const expectedYear = prev[1] === 12 ? prev[0] + 1 : prev[0];
+    const expectedMonth = prev[1] === 12 ? 1 : prev[1] + 1;
+    if (curr[0] !== expectedYear || curr[1] !== expectedMonth) return false;
+  }
+  return true;
+}
+
+export function formatTravelMonths(months: string[]): string {
+  const sorted = sortMonthValues(months);
+  if (sorted.length === 0) return "Choose months";
+
+  const parts = sorted.map((value) => {
+    const [yearStr, monthStr] = value.split("-");
+    const monthIndex = Number(monthStr) - 1;
+    return {
+      year: Number(yearStr),
+      label: MONTH_SHORT[monthIndex] || monthStr,
+    };
+  });
+
+  if (parts.length === 1) return `${parts[0].label} ${parts[0].year}`;
+
+  if (isContiguousMonths(sorted)) {
+    const start = parts[0];
+    const end = parts[parts.length - 1];
+    if (start.year === end.year) {
+      return `${start.label} – ${end.label} ${start.year}`;
+    }
+    return `${start.label} ${start.year} – ${end.label} ${end.year}`;
+  }
+
+  const years = new Set(parts.map((part) => part.year));
+  if (years.size === 1) {
+    return `${parts.map((part) => part.label).join(", ")} ${parts[0].year}`;
+  }
+
+  return parts.map((part) => `${part.label} ${part.year}`).join(", ");
+}
+
+export function normalizeAlertCabins(
+  value: string[] | null | undefined,
+): AlertCabinClass[] {
+  const allowed = new Set<AlertCabinClass>(["business", "first"]);
+  const next = (value ?? []).filter((item): item is AlertCabinClass =>
+    allowed.has(item as AlertCabinClass),
+  );
+  return next.length > 0 ? next : ["business", "first"];
+}
+
+export function formatAlertCabins(cabins: AlertCabinClass[]): string {
+  const labels = ALERT_CABIN_OPTIONS.filter((option) => cabins.includes(option.value)).map(
+    (option) => option.label,
+  );
+  if (labels.length === 0) return "Business & First";
+  if (labels.length === 2) return "Business & First";
+  return labels[0];
+}
 
 export async function listPriceAlerts(
   supabase: SupabaseClient,
@@ -39,7 +142,11 @@ export async function listPriceAlerts(
     .order("created_at", { ascending: false });
 
   if (error) throw error;
-  return (data ?? []) as PriceAlert[];
+  return ((data ?? []) as PriceAlert[]).map((row) => ({
+    ...row,
+    cabin_classes: normalizeAlertCabins(row.cabin_classes),
+    travel_months: normalizeTravelMonths(row.travel_months, row.window_start, row.window_end),
+  }));
 }
 
 export async function createPriceAlert(
@@ -47,6 +154,11 @@ export async function createPriceAlert(
   userId: string,
   input: CreatePriceAlertInput,
 ): Promise<PriceAlert> {
+  const cabinClasses = normalizeAlertCabins(input.cabinClasses);
+  const travelMonths = normalizeTravelMonths(input.travelMonths);
+  const window = monthsToWindow(travelMonths);
+  if (!window) throw new Error("Pick at least one travel month.");
+
   const { data, error } = await supabase
     .from("price_alerts")
     .insert({
@@ -55,8 +167,10 @@ export async function createPriceAlert(
       origin_display: input.originDisplay || null,
       destination_iata: input.destinationIata || null,
       destination_display: input.destinationDisplay || null,
-      window_start: input.windowStart,
-      window_end: input.windowEnd,
+      cabin_classes: cabinClasses,
+      travel_months: travelMonths,
+      window_start: window.start,
+      window_end: window.end,
       target_price: input.targetPrice,
       currency: input.currency || "USD",
       status: "watching",
@@ -65,7 +179,15 @@ export async function createPriceAlert(
     .single();
 
   if (error) throw error;
-  return data as PriceAlert;
+  return {
+    ...(data as PriceAlert),
+    cabin_classes: normalizeAlertCabins((data as PriceAlert).cabin_classes),
+    travel_months: normalizeTravelMonths(
+      (data as PriceAlert).travel_months,
+      (data as PriceAlert).window_start,
+      (data as PriceAlert).window_end,
+    ),
+  };
 }
 
 export async function deletePriceAlert(
@@ -88,31 +210,13 @@ export function formatAlertRoute(alert: Pick<PriceAlert, "origin_iata" | "destin
   return `${from} → ${to}`;
 }
 
-export function formatMonthWindow(start: string, end: string): string {
-  const startDate = new Date(`${start}T12:00:00`);
-  const endDate = new Date(`${end}T12:00:00`);
-  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
-    return "—";
-  }
-
-  const sameYear = startDate.getFullYear() === endDate.getFullYear();
-  const startLabel = startDate.toLocaleString("en-US", {
-    month: "short",
-    ...(sameYear ? {} : { year: "numeric" }),
-  });
-  const endLabel = endDate.toLocaleString("en-US", {
-    month: "short",
-    year: "numeric",
-  });
-
-  if (
-    startDate.getFullYear() === endDate.getFullYear() &&
-    startDate.getMonth() === endDate.getMonth()
-  ) {
-    return endDate.toLocaleString("en-US", { month: "short", year: "numeric" });
-  }
-
-  return `${startLabel} – ${endLabel}`;
+export function formatMonthWindow(
+  start: string,
+  end: string,
+  months?: string[] | null,
+): string {
+  const fromMonths = formatTravelMonths(normalizeTravelMonths(months, start, end));
+  return fromMonths === "Choose months" ? "—" : fromMonths;
 }
 
 export function formatTargetPrice(amount: number, currency = "USD"): string {

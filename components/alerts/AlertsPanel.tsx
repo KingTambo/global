@@ -11,31 +11,30 @@ import {
 } from "@/lib/airport-search";
 import AlertMonthRangeField from "@/components/alerts/AlertMonthRangeField";
 import {
+  ALERT_CABIN_OPTIONS,
   deletePriceAlert,
+  formatAlertCabins,
   formatAlertRoute,
   formatMonthWindow,
   formatTargetPrice,
   listPriceAlerts,
+  normalizeAlertCabins,
+  normalizeTravelMonths,
+  sortMonthValues,
+  type AlertCabinClass,
   type PriceAlert,
 } from "@/lib/price-alerts";
-import { getOnboardingCompleted, requestOnboarding } from "@/lib/onboarding";
+import { requestOnboarding } from "@/lib/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AirportSelection } from "@/lib/types";
 
 type AirportFieldKey = "origin" | "destination";
 
-function defaultMonthStart(): string {
+function defaultTravelMonths(): string[] {
   const d = new Date();
   d.setDate(1);
   d.setMonth(d.getMonth() + 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function defaultMonthEnd(): string {
-  const d = new Date();
-  d.setDate(1);
-  d.setMonth(d.getMonth() + 2);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`];
 }
 
 function AlertAirportField({
@@ -44,6 +43,7 @@ function AlertAirportField({
   placeholder,
   display,
   open,
+  excludeIata,
   onOpen,
   onClose,
   onChange,
@@ -53,6 +53,7 @@ function AlertAirportField({
   placeholder: string;
   display: string;
   open: boolean;
+  excludeIata?: string;
   onOpen: () => void;
   onClose: () => void;
   onChange: (selection: AirportSelection | null, display: string) => void;
@@ -63,6 +64,14 @@ function AlertAirportField({
   const [showingPopular, setShowingPopular] = useState(false);
   const [noMatch, setNoMatch] = useState(false);
   const [searching, setSearching] = useState(false);
+
+  const filterResults = useCallback(
+    (airports: AirportResult[]) => {
+      if (!excludeIata) return airports;
+      return airports.filter((airport) => airport.iata !== excludeIata);
+    },
+    [excludeIata],
+  );
 
   useEffect(() => {
     setQuery(display);
@@ -83,13 +92,13 @@ function AlertAirportField({
     setSearching(true);
     setNoMatch(false);
     try {
-      const popular = await getPopularAirports(8);
-      setResults(popular);
+      const popular = filterResults(await getPopularAirports(12));
+      setResults(popular.slice(0, 8));
       setShowingPopular(true);
     } finally {
       setSearching(false);
     }
-  }, []);
+  }, [filterResults]);
 
   const runSearch = useCallback(
     async (value: string) => {
@@ -100,14 +109,15 @@ function AlertAirportField({
       setSearching(true);
       setShowingPopular(false);
       try {
-        const matches = await searchAirports(value, 8);
-        setResults(matches);
-        setNoMatch(matches.length === 0);
+        const matches = filterResults(await searchAirports(value, 12));
+        const limited = matches.slice(0, 8);
+        setResults(limited);
+        setNoMatch(limited.length === 0);
       } finally {
         setSearching(false);
       }
     },
-    [loadPopular],
+    [filterResults, loadPopular],
   );
 
   const selectAirport = (airport: AirportResult) => {
@@ -199,26 +209,91 @@ function ExamplePreview() {
           <span className="landing-alerts-live">Example</span>
         </div>
         <div className="landing-alerts-card-row">
-          <span>Travel window</span>
+          <span>Cabin</span>
+          <strong>Business & First</strong>
+        </div>
+        <div className="landing-alerts-card-row">
+          <span>Travel months</span>
           <strong>Apr – May</strong>
         </div>
         <div className="landing-alerts-card-target">
           <span>Your target</span>
-          <strong>$420</strong>
+          <strong>$2,400</strong>
         </div>
       </div>
       <div className="landing-alerts-ping">
         <span className="landing-alerts-ping-dot" />
         <div>
-          <strong>Price drop on JFK → LHR</strong>
-          <span>Price is now $409.</span>
+          <strong>Business fare drop on JFK → LHR</strong>
+          <span>Price is now $2,180.</span>
         </div>
       </div>
     </div>
   );
 }
 
-export default function AlertsPanel() {
+function selectionFromPrefill(
+  code?: string,
+  display?: string,
+): { selection: AirportSelection | null; display: string } {
+  const iata = code?.trim().toUpperCase();
+  if (!iata) {
+    return { selection: null, display: display?.trim() || "" };
+  }
+  const label = display?.trim() || iata;
+  const city = label.replace(/\s*\([A-Z]{3}\)\s*$/, "").trim() || iata;
+  return {
+    selection: {
+      name: label,
+      city,
+      country: "",
+      iata,
+    },
+    display: label.includes("(") ? label : `${city} (${iata})`,
+  };
+}
+
+function parsePrefillCabins(value?: string): AlertCabinClass[] {
+  if (!value?.trim()) return ["business", "first"];
+  return normalizeAlertCabins(
+    value
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+function parsePrefillMonths(value?: string): string[] {
+  if (!value?.trim()) return defaultTravelMonths();
+  const parsed = normalizeTravelMonths(
+    value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean),
+  );
+  return parsed.length > 0 ? parsed : defaultTravelMonths();
+}
+
+export default function AlertsPanel({
+  initialRoute,
+}: {
+  initialRoute?: {
+    from?: string;
+    to?: string;
+    fromCode?: string;
+    toCode?: string;
+    cabins?: string;
+    months?: string;
+  };
+} = {}) {
+  const prefilledOrigin = selectionFromPrefill(initialRoute?.fromCode, initialRoute?.from);
+  const prefilledDestination = selectionFromPrefill(
+    initialRoute?.toCode,
+    initialRoute?.to,
+  );
+  const prefilledCabins = parsePrefillCabins(initialRoute?.cabins);
+  const prefilledMonths = parsePrefillMonths(initialRoute?.months);
+
   const [alerts, setAlerts] = useState<PriceAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -227,13 +302,16 @@ export default function AlertsPanel() {
   const [listError, setListError] = useState<string | null>(null);
   const [openAirport, setOpenAirport] = useState<AirportFieldKey | null>(null);
 
-  const [origin, setOrigin] = useState<AirportSelection | null>(null);
-  const [originDisplay, setOriginDisplay] = useState("");
-  const [destination, setDestination] = useState<AirportSelection | null>(null);
-  const [destinationDisplay, setDestinationDisplay] = useState("");
-  const [windowStart, setWindowStart] = useState(defaultMonthStart);
-  const [windowEnd, setWindowEnd] = useState(defaultMonthEnd);
+  const [origin, setOrigin] = useState<AirportSelection | null>(prefilledOrigin.selection);
+  const [originDisplay, setOriginDisplay] = useState(prefilledOrigin.display);
+  const [destination, setDestination] = useState<AirportSelection | null>(
+    prefilledDestination.selection,
+  );
+  const [destinationDisplay, setDestinationDisplay] = useState(prefilledDestination.display);
+  const [travelMonths, setTravelMonths] = useState<string[]>(prefilledMonths);
+  const [cabinClasses, setCabinClasses] = useState<AlertCabinClass[]>(prefilledCabins);
   const [targetPrice, setTargetPrice] = useState("");
+  const priceInputRef = useRef<HTMLInputElement>(null);
 
   const minMonth = useMemo(() => {
     const now = new Date();
@@ -241,18 +319,47 @@ export default function AlertsPanel() {
   }, []);
 
   const watchingCount = alerts.filter((alert) => alert.status === "watching").length;
+  const hasPrefill = Boolean(prefilledOrigin.selection?.iata && prefilledDestination.selection?.iata);
 
   const resetForm = () => {
     setOrigin(null);
     setOriginDisplay("");
     setDestination(null);
     setDestinationDisplay("");
-    setWindowStart(defaultMonthStart());
-    setWindowEnd(defaultMonthEnd());
+    setTravelMonths(defaultTravelMonths());
+    setCabinClasses(["business", "first"]);
     setTargetPrice("");
     setOpenAirport(null);
     setError(null);
   };
+
+  function toggleCabin(cabin: AlertCabinClass) {
+    setCabinClasses((prev) => {
+      if (prev.includes(cabin)) {
+        if (prev.length === 1) return prev;
+        return prev.filter((item) => item !== cabin);
+      }
+      return ALERT_CABIN_OPTIONS.map((option) => option.value).filter(
+        (value) => value === cabin || prev.includes(value),
+      );
+    });
+  }
+
+  useEffect(() => {
+    // Clear any leftover body scroll lock from the search widget / month modal.
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
+    document.body.classList.remove("alerts-month-modal-open");
+    document.documentElement.classList.remove("alerts-month-modal-open");
+  }, []);
+
+  useEffect(() => {
+    if (!hasPrefill) return;
+    const timer = window.setTimeout(() => {
+      priceInputRef.current?.focus();
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [hasPrefill]);
 
   useEffect(() => {
     let cancelled = false;
@@ -293,8 +400,12 @@ export default function AlertsPanel() {
       setError("Choose a departure and destination.");
       return;
     }
-    if (!windowStart || !windowEnd || windowEnd < windowStart) {
-      setError("Pick a valid travel window.");
+    if (travelMonths.length === 0) {
+      setError("Pick at least one travel month.");
+      return;
+    }
+    if (cabinClasses.length === 0) {
+      setError("Choose Business, First, or both.");
       return;
     }
     if (!Number.isFinite(price) || price <= 0) {
@@ -302,7 +413,7 @@ export default function AlertsPanel() {
       return;
     }
 
-    // Never create/activate an alert — form only opens onboarding.
+    // Never create/activate an alert yet — always open onboarding while we build that.
     setSaving(true);
     setError(null);
     try {
@@ -315,17 +426,7 @@ export default function AlertsPanel() {
         return;
       }
 
-      let onboardingDone = false;
-      try {
-        onboardingDone = await getOnboardingCompleted(supabase, user.id);
-      } catch {
-        onboardingDone = false;
-      }
-
-      resetForm();
-      if (!onboardingDone) {
-        window.setTimeout(() => requestOnboarding({ reason: "alert" }), 200);
-      }
+      requestOnboarding({ reason: "alert" });
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
@@ -357,14 +458,17 @@ export default function AlertsPanel() {
       <section className="landing-hero landing-hero--shell landing-alerts-page" aria-label="Create alert">
         <div className="landing-hero-inner">
           <div className="landing-hero-copy">
-            <p className="landing-hero-sub">Pick a route, set a price, get notified when fares drop.</p>
+            <p className="landing-hero-sub">
+              Watch Business and First Class fares on your route, set a target, and get notified when
+              prices drop.
+            </p>
           </div>
 
           <div className="alerts-panel">
             <div className="alerts-layout">
               <form className="landing-alerts-card alerts-card alerts-card--form" onSubmit={(event) => void onCreate(event)}>
                 <div className="landing-alerts-card-top">
-                  <span className="landing-alerts-route alerts-form-title">New alert</span>
+                  <span className="landing-alerts-route alerts-form-title">Create alert</span>
                   <span className="landing-alerts-live">Watching</span>
                 </div>
 
@@ -375,6 +479,7 @@ export default function AlertsPanel() {
                     placeholder="City or airport"
                     display={originDisplay}
                     open={openAirport === "origin"}
+                    excludeIata={destination?.iata}
                     onOpen={() => setOpenAirport("origin")}
                     onClose={() => setOpenAirport(null)}
                     onChange={(selection, display) => {
@@ -391,6 +496,7 @@ export default function AlertsPanel() {
                     placeholder="City or airport"
                     display={destinationDisplay}
                     open={openAirport === "destination"}
+                    excludeIata={origin?.iata}
                     onOpen={() => setOpenAirport("destination")}
                     onClose={() => setOpenAirport(null)}
                     onChange={(selection, display) => {
@@ -400,29 +506,52 @@ export default function AlertsPanel() {
                   />
                 </div>
 
+                <div className="alerts-field alerts-field--cabins">
+                  <span className="alerts-field-label">Cabin class</span>
+                  <div className="alerts-cabin-toggles" role="group" aria-label="Cabin class">
+                    {ALERT_CABIN_OPTIONS.map((option) => {
+                      const selected = cabinClasses.includes(option.value);
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className={`alerts-cabin-toggle${selected ? " is-selected" : ""}`}
+                          aria-pressed={selected}
+                          onClick={() => toggleCabin(option.value)}
+                        >
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="alerts-cabin-hint">Select one or both premium cabins.</p>
+                </div>
+
                 <AlertMonthRangeField
-                  start={windowStart}
-                  end={windowEnd}
+                  months={travelMonths}
                   minMonth={minMonth}
-                  onChange={(nextStart, nextEnd) => {
-                    setWindowStart(nextStart);
-                    setWindowEnd(nextEnd);
+                  onChange={(nextMonths) => {
+                    setTravelMonths(sortMonthValues(nextMonths));
                   }}
                 />
 
                 <label className="alerts-field alerts-field--target">
-                  <span className="alerts-field-label">Target price</span>
+                  <span className="alerts-field-label">Your target price</span>
                   <div className="alerts-price-wrap">
                     <span aria-hidden="true">$</span>
                     <input
+                      ref={priceInputRef}
                       className="alerts-field-input alerts-field-input--price"
                       type="number"
                       inputMode="decimal"
                       min={1}
                       step={1}
-                      placeholder="420"
+                      placeholder="2400"
                       value={targetPrice}
-                      onChange={(event) => setTargetPrice(event.target.value)}
+                      onChange={(event) => {
+                        setTargetPrice(event.target.value);
+                        if (error) setError(null);
+                      }}
                     />
                   </div>
                 </label>
@@ -474,8 +603,18 @@ export default function AlertsPanel() {
                     </span>
                   </div>
                   <div className="landing-alerts-card-row">
-                    <span>Travel window</span>
-                    <strong>{formatMonthWindow(alert.window_start, alert.window_end)}</strong>
+                    <span>Cabin</span>
+                    <strong>{formatAlertCabins(alert.cabin_classes)}</strong>
+                  </div>
+                  <div className="landing-alerts-card-row">
+                    <span>Travel months</span>
+                    <strong>
+                      {formatMonthWindow(
+                        alert.window_start,
+                        alert.window_end,
+                        alert.travel_months,
+                      )}
+                    </strong>
                   </div>
                   <div className="landing-alerts-card-target">
                     <span>Your target</span>

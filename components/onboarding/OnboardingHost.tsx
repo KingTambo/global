@@ -1,51 +1,53 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
 import {
   ONBOARDING_REQUEST_EVENT,
-  getOnboardingCompleted,
   type OnboardingRequestDetail,
 } from "@/lib/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export default function OnboardingHost() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
   const [showAlertIntro, setShowAlertIntro] = useState(false);
+  const busyRef = useRef(false);
 
   const close = useCallback(() => {
     setOpen(false);
     setUserId(null);
     setShowAlertIntro(false);
+    busyRef.current = false;
   }, []);
 
-  const tryOpen = useCallback(
-    async (detail?: OnboardingRequestDetail) => {
-      if (open || checking) return;
-      setChecking(true);
-      try {
-        const supabase = createSupabaseBrowserClient();
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
+  const finishToPaywall = useCallback(() => {
+    close();
+    router.push("/paywall");
+  }, [close, router]);
 
-        const completed = await getOnboardingCompleted(supabase, user.id);
-        if (completed) return;
+  const tryOpen = useCallback(async (detail?: OnboardingRequestDetail) => {
+    if (busyRef.current || open) return;
+    busyRef.current = true;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
 
-        setUserId(user.id);
-        setShowAlertIntro(detail?.reason === "alert");
-        setOpen(true);
-      } catch {
-        // Fail closed: never block search/alerts if profile read fails.
-      } finally {
-        setChecking(false);
-      }
-    },
-    [checking, open],
-  );
+      // Always show while we iterate on onboarding, even if already marked complete.
+      setUserId(user.id);
+      setShowAlertIntro(detail?.reason === "alert");
+      setOpen(true);
+    } catch {
+      // Fail closed: never block search/alerts if auth read fails.
+    } finally {
+      busyRef.current = false;
+    }
+  }, [open]);
 
   useEffect(() => {
     const onRequest = (event: Event) => {
@@ -63,7 +65,7 @@ export default function OnboardingHost() {
       userId={userId}
       showAlertIntro={showAlertIntro}
       onClose={close}
-      onFinished={close}
+      onFinished={finishToPaywall}
     />
   );
 }

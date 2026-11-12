@@ -12,18 +12,20 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isFlightsPage = pathname === "/flights";
   const isAuthPage = pathname?.startsWith("/auth");
+  const isPaywallPage = pathname === "/paywall";
 
-  if (isFlightsPage || isAuthPage) {
+  if (isFlightsPage || isAuthPage || isPaywallPage) {
     return (
       <>
         <AttributionCapture />
         {children}
-        {!isAuthPage && (
+        {!isAuthPage && !isPaywallPage && (
           <>
             <OnboardingHost />
             <CookieConsent />
           </>
         )}
+        {isPaywallPage ? <CookieConsent /> : null}
       </>
     );
   }

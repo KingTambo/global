@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import {
   ONBOARDING_ALERT_INTRO,
-  ONBOARDING_BRIDGE,
+  ONBOARDING_DONE,
   ONBOARDING_QUESTIONS,
   completeOnboarding,
   type OnboardingAnswers,
@@ -11,7 +11,7 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import "./onboarding.css";
 
-type Step = "intro" | "question" | "bridge" | "paywall";
+type Step = "intro" | "question" | "done";
 
 type OnboardingFlowProps = {
   userId: string;
@@ -34,24 +34,50 @@ export default function OnboardingFlow({
   const [error, setError] = useState<string | null>(null);
 
   const question = ONBOARDING_QUESTIONS[index];
+  const totalSteps = ONBOARDING_QUESTIONS.length + (showAlertIntro ? 2 : 1);
   const progress =
     step === "intro"
       ? 4
       : step === "question"
-        ? ((index + 1) / (ONBOARDING_QUESTIONS.length + 2)) * 100
-        : step === "bridge"
-          ? ((ONBOARDING_QUESTIONS.length + 1) / (ONBOARDING_QUESTIONS.length + 2)) * 100
-          : 100;
+        ? ((index + 1 + (showAlertIntro ? 1 : 0)) / totalSteps) * 100
+        : 100;
 
   useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    const { body } = document;
+    const previousRootOverflow = root.style.overflow;
+    const previousBodyOverflow = body.style.overflow;
+    const previousBodyTouch = body.style.touchAction;
+
+    root.classList.add("ob-scroll-lock");
+    body.classList.add("ob-scroll-lock");
+    root.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.touchAction = "none";
+
+    const preventTouch = (event: TouchEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest(".ob-sheet-inner")) return;
+      event.preventDefault();
+    };
+    document.addEventListener("touchmove", preventTouch, { passive: false });
+
     return () => {
-      document.body.style.overflow = previous;
+      root.classList.remove("ob-scroll-lock");
+      body.classList.remove("ob-scroll-lock");
+      root.style.overflow = previousRootOverflow;
+      body.style.overflow = previousBodyOverflow;
+      body.style.touchAction = previousBodyTouch;
+      document.removeEventListener("touchmove", preventTouch);
     };
   }, []);
 
-  function selectOption(value: string) {
+  async function persistAnswers(nextAnswers: OnboardingAnswers) {
+    const supabase = createSupabaseBrowserClient();
+    await completeOnboarding(supabase, userId, nextAnswers);
+  }
+
+  async function selectOption(value: string) {
     if (!question || saving) return;
     const nextAnswers = { ...answers, [question.id]: value };
     setAnswers(nextAnswers);
@@ -61,18 +87,11 @@ export default function OnboardingFlow({
       return;
     }
 
-    // Quiz done → bridge only. Nothing is saved/activated until Continue.
-    setStep("bridge");
-  }
-
-  async function finishWithContinue() {
-    if (saving) return;
     setSaving(true);
     setError(null);
     try {
-      const supabase = createSupabaseBrowserClient();
-      await completeOnboarding(supabase, userId, answers);
-      onFinished();
+      await persistAnswers(nextAnswers);
+      setStep("done");
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
@@ -91,7 +110,7 @@ export default function OnboardingFlow({
       >
         <div className="ob-sheet-inner">
           <div className={`ob-top${step === "intro" ? "" : " ob-top--close-left"}`}>
-            {step !== "intro" && step !== "paywall" ? (
+            {step !== "intro" && step !== "done" ? (
               <button type="button" className="ob-close" aria-label="Close" onClick={onClose}>
                 ×
               </button>
@@ -121,9 +140,6 @@ export default function OnboardingFlow({
 
           {step === "question" && question ? (
             <>
-              <p className="ob-kicker">
-                Question {index + 1} of {ONBOARDING_QUESTIONS.length}
-              </p>
               <h2 id={titleId} className="ob-prompt">
                 {question.prompt}
               </h2>
@@ -138,7 +154,7 @@ export default function OnboardingFlow({
                       aria-selected={selected}
                       className={`ob-option${selected ? " is-selected" : ""}`}
                       disabled={saving}
-                      onClick={() => selectOption(option.value)}
+                      onClick={() => void selectOption(option.value)}
                     >
                       {option.label}
                     </button>
@@ -149,49 +165,16 @@ export default function OnboardingFlow({
             </>
           ) : null}
 
-          {step === "bridge" ? (
+          {step === "done" ? (
             <div className="ob-bridge">
-              <p className="ob-kicker">Almost there</p>
+              <p className="ob-kicker">{ONBOARDING_DONE.kicker}</p>
               <h2 id={titleId} className="ob-prompt">
-                {ONBOARDING_BRIDGE.headline}
+                {ONBOARDING_DONE.headline}
               </h2>
-              <p className="ob-bridge-line">{ONBOARDING_BRIDGE.line}</p>
-              <button
-                type="button"
-                className="ob-cta"
-                disabled={saving}
-                onClick={() => setStep("paywall")}
-              >
-                {ONBOARDING_BRIDGE.cta}
+              <p className="ob-bridge-line">{ONBOARDING_DONE.line}</p>
+              <button type="button" className="ob-cta" onClick={onFinished}>
+                {ONBOARDING_DONE.cta}
               </button>
-              {error ? <p className="ob-bridge-line">{error}</p> : null}
-            </div>
-          ) : null}
-
-          {step === "paywall" ? (
-            <div className="ob-paywall">
-              <span className="ob-paywall-badge">Member access</span>
-              <h2 id={titleId} className="ob-prompt">
-                Keep every trip within reach
-              </h2>
-              <p className="ob-paywall-line">
-                Price tracking, smarter alerts, and the calm of knowing you won’t miss the drop,
-                built around the trips you actually care about.
-              </p>
-              <div className="ob-paywall-actions">
-                <button
-                  type="button"
-                  className="ob-cta"
-                  disabled={saving}
-                  onClick={() => void finishWithContinue()}
-                >
-                  Continue
-                </button>
-                <button type="button" className="ob-cta ob-cta--ghost" onClick={onClose}>
-                  Maybe later
-                </button>
-              </div>
-              {error ? <p className="ob-bridge-line">{error}</p> : null}
             </div>
           ) : null}
         </div>

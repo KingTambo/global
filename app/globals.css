@@ -89,13 +89,21 @@
   z-index: 0;
 }
 
+html:has(.site--metasearch-shell),
 body:has(.site--metasearch-shell) {
   background: #091b33;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .site--metasearch-shell .site-main {
   position: relative;
   z-index: 1;
+}
+
+html.alerts-month-modal-open,
+body.alerts-month-modal-open {
+  overflow: hidden !important;
 }
 
 .site--metasearch-shell .header {
