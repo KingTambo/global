@@ -176,7 +176,7 @@ function defaultTravelMonths(): string[] {
   return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`];
 }
 
-function LandingAirportField({
+export function LandingAirportField({
   fieldKey,
   label,
   placeholder,
@@ -355,11 +355,8 @@ function LandingAirportField({
   );
 }
 
-export default function FlightSearchWidget({
-  requireAuth: _requireAuth = true,
-}: {
-  requireAuth?: boolean;
-} = {}) {
+/** Real stepped search used on /metasearch — completes into /alerts. */
+export default function FlightSearchWidget() {
   const router = useRouter();
   const [step, setStep] = useState<SearchStep>("route");
   const [originDisplay, setOriginDisplay] = useState("");

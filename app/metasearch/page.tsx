@@ -45,7 +45,7 @@ export default function MetasearchPage() {
               moment fares drop.
             </p>
           </div>
-          <FlightSearchWidget requireAuth={false} />
+          <FlightSearchWidget />
         </div>
       </section>
     </article>

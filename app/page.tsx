@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import FlightSearchWidget from "@/components/landing/FlightSearchWidget";
+import LandingSignInSearch from "@/components/landing/LandingSignInSearch";
 import { HERO_BACKGROUND_STYLE } from "@/lib/hero";
 import { createMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
@@ -44,7 +44,7 @@ export default function LandingHomePage() {
               moment fares drop.
             </p>
           </div>
-          <FlightSearchWidget />
+          <LandingSignInSearch />
         </div>
       </section>
 
