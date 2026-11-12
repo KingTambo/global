@@ -1,8 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getProfileAccess } from "@/lib/membership-access";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import "./paywall.css";
 
 function Em({ children }: { children: ReactNode }) {
@@ -69,8 +72,35 @@ function CheckIcon() {
 }
 
 export default function PaywallPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [checkingAccess, setCheckingAccess] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function checkPremium() {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+        const access = await getProfileAccess(supabase, user.id);
+        if (!cancelled && access.isPremium) {
+          router.replace("/alerts");
+        }
+      } catch {
+        // Keep paywall visible if access check fails.
+      } finally {
+        if (!cancelled) setCheckingAccess(false);
+      }
+    }
+    void checkPremium();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   async function startCheckout() {
     if (loading) return;
@@ -90,6 +120,10 @@ export default function PaywallPage() {
       setError(err instanceof Error ? err.message : "Unable to start checkout.");
       setLoading(false);
     }
+  }
+
+  if (checkingAccess) {
+    return <article className="paywall-page" aria-busy="true" />;
   }
 
   return (

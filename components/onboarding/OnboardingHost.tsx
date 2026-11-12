@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import OnboardingFlow from "@/components/onboarding/OnboardingFlow";
+import { getProfileAccess } from "@/lib/membership-access";
 import {
   ONBOARDING_REQUEST_EVENT,
   type OnboardingRequestDetail,
@@ -14,40 +15,64 @@ export default function OnboardingHost() {
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [showAlertIntro, setShowAlertIntro] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
   const busyRef = useRef(false);
 
   const close = useCallback(() => {
     setOpen(false);
     setUserId(null);
     setShowAlertIntro(false);
+    setIsPremium(false);
     busyRef.current = false;
   }, []);
 
-  const finishToPaywall = useCallback(() => {
+  const finishFlow = useCallback(() => {
+    const premium = isPremium;
+    const fromAlert = showAlertIntro;
     close();
-    router.push("/paywall");
-  }, [close, router]);
-
-  const tryOpen = useCallback(async (detail?: OnboardingRequestDetail) => {
-    if (busyRef.current || open) return;
-    busyRef.current = true;
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) return;
-
-      // Always show while we iterate on onboarding, even if already marked complete.
-      setUserId(user.id);
-      setShowAlertIntro(detail?.reason === "alert");
-      setOpen(true);
-    } catch {
-      // Fail closed: never block search/alerts if auth read fails.
-    } finally {
-      busyRef.current = false;
+    if (premium) {
+      if (fromAlert) router.push("/alerts");
+      return;
     }
-  }, [open]);
+    router.push("/paywall");
+  }, [close, isPremium, router, showAlertIntro]);
+
+  const tryOpen = useCallback(
+    async (detail?: OnboardingRequestDetail) => {
+      if (busyRef.current || open) return;
+      busyRef.current = true;
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+
+        const access = await getProfileAccess(supabase, user.id);
+
+        // Premium members never see onboarding again.
+        if (access.isPremium) return;
+
+        // Already completed → send alert creators to paywall; ignore other requests.
+        if (access.onboardingCompleted) {
+          if (detail?.reason === "alert") {
+            router.push("/paywall");
+          }
+          return;
+        }
+
+        setUserId(user.id);
+        setIsPremium(false);
+        setShowAlertIntro(detail?.reason === "alert");
+        setOpen(true);
+      } catch {
+        // Fail closed: never block search/alerts if auth read fails.
+      } finally {
+        busyRef.current = false;
+      }
+    },
+    [open, router],
+  );
 
   useEffect(() => {
     const onRequest = (event: Event) => {
@@ -65,7 +90,7 @@ export default function OnboardingHost() {
       userId={userId}
       showAlertIntro={showAlertIntro}
       onClose={close}
-      onFinished={finishToPaywall}
+      onFinished={finishFlow}
     />
   );
 }

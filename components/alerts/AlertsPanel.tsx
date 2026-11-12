@@ -12,6 +12,7 @@ import {
 import AlertMonthRangeField from "@/components/alerts/AlertMonthRangeField";
 import {
   ALERT_CABIN_OPTIONS,
+  createPriceAlert,
   deletePriceAlert,
   formatAlertCabins,
   formatAlertRoute,
@@ -24,9 +25,11 @@ import {
   type AlertCabinClass,
   type PriceAlert,
 } from "@/lib/price-alerts";
+import { getProfileAccess } from "@/lib/membership-access";
 import { requestOnboarding } from "@/lib/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AirportSelection } from "@/lib/types";
+import { useRouter } from "next/navigation";
 
 type AirportFieldKey = "origin" | "destination";
 
@@ -286,6 +289,7 @@ export default function AlertsPanel({
     months?: string;
   };
 } = {}) {
+  const router = useRouter();
   const prefilledOrigin = selectionFromPrefill(initialRoute?.fromCode, initialRoute?.from);
   const prefilledDestination = selectionFromPrefill(
     initialRoute?.toCode,
@@ -413,7 +417,6 @@ export default function AlertsPanel({
       return;
     }
 
-    // Never create/activate an alert yet — always open onboarding while we build that.
     setSaving(true);
     setError(null);
     try {
@@ -426,7 +429,30 @@ export default function AlertsPanel({
         return;
       }
 
-      requestOnboarding({ reason: "alert" });
+      const access = await getProfileAccess(supabase, user.id);
+
+      if (access.isPremium) {
+        const created = await createPriceAlert(supabase, user.id, {
+          originIata: origin.iata,
+          originDisplay: originDisplay || origin.name || origin.iata,
+          destinationIata: destination.iata,
+          destinationDisplay: destinationDisplay || destination.name || destination.iata,
+          cabinClasses,
+          travelMonths,
+          targetPrice: price,
+          currency: "USD",
+        });
+        setAlerts((prev) => [created, ...prev]);
+        resetForm();
+        return;
+      }
+
+      if (!access.onboardingCompleted) {
+        requestOnboarding({ reason: "alert" });
+        return;
+      }
+
+      router.push("/paywall");
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
