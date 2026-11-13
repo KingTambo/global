@@ -39,7 +39,7 @@ export async function POST() {
       line_items: [{ price: priceId, quantity: 1 }],
       allow_promotion_codes: true,
       billing_address_collection: "auto",
-      success_url: `${siteUrl}/alerts`,
+      success_url: `${siteUrl}/membership/success`,
       cancel_url: `${siteUrl}/paywall`,
       ...(user?.id ? { client_reference_id: user.id } : {}),
       ...(user?.email ? { customer_email: user.email } : {}),

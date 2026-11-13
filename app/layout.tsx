@@ -9,9 +9,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   description:
-    "Search and compare flights across airlines and travel sites, set price alerts, and track fares.",
+    "Track Business and First class fares, set premium cabin price alerts, and get notified when deals drop.",
   title: {
-    default: "Vova Voyage | Compare flights",
+    default: "Vova Voyage | Business & First class price alerts",
     template: "%s | Vova Voyage",
   },
   icons: {

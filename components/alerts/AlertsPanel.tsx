@@ -426,6 +426,7 @@ export default function AlertsPanel({
       } = await supabase.auth.getUser();
       if (!user) {
         setError("Sign in to continue.");
+        setSaving(false);
         return;
       }
 
@@ -444,18 +445,20 @@ export default function AlertsPanel({
         });
         setAlerts((prev) => [created, ...prev]);
         resetForm();
+        setSaving(false);
         return;
       }
 
       if (!access.onboardingCompleted) {
         requestOnboarding({ reason: "alert" });
+        setSaving(false);
         return;
       }
 
-      router.push("/paywall");
+      // Keep saving=true until paywall mounts so the form stays locked.
+      router.replace("/paywall");
     } catch {
       setError("Something went wrong. Try again.");
-    } finally {
       setSaving(false);
     }
   }
@@ -621,39 +624,46 @@ export default function AlertsPanel({
           {!loading && alerts.length > 0 ? (
             <div className="alerts-list">
               {alerts.map((alert) => (
-                <article key={alert.id} className="landing-alerts-card alerts-card alerts-card--active">
-                  <div className="landing-alerts-card-top">
-                    <span className="landing-alerts-route">{formatAlertRoute(alert)}</span>
-                    <span className="landing-alerts-live">
-                      {alert.status === "watching" ? "Watching" : alert.status}
-                    </span>
+                <article key={alert.id} className="alerts-row alerts-card alerts-card--active">
+                  <div className="alerts-row-main">
+                    <div className="alerts-row-route-block">
+                      <span className="alerts-row-route">{formatAlertRoute(alert)}</span>
+                      <span className="alerts-row-status">
+                        {alert.status === "watching" ? "Watching" : alert.status}
+                      </span>
+                    </div>
+                    <dl className="alerts-row-meta">
+                      <div className="alerts-row-meta-item">
+                        <dt>Cabin</dt>
+                        <dd>{formatAlertCabins(alert.cabin_classes)}</dd>
+                      </div>
+                      <div className="alerts-row-meta-item">
+                        <dt>Travel</dt>
+                        <dd>
+                          {formatMonthWindow(
+                            alert.window_start,
+                            alert.window_end,
+                            alert.travel_months,
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
-                  <div className="landing-alerts-card-row">
-                    <span>Cabin</span>
-                    <strong>{formatAlertCabins(alert.cabin_classes)}</strong>
+                  <div className="alerts-row-aside">
+                    <div className="alerts-row-target">
+                      <span>Target</span>
+                      <strong>{formatTargetPrice(Number(alert.target_price), alert.currency)}</strong>
+                    </div>
+                    <button
+                      type="button"
+                      className="alerts-remove-btn"
+                      disabled={deletingId === alert.id}
+                      onClick={() => void onDelete(alert.id)}
+                      aria-label={`Delete alert ${formatAlertRoute(alert)}`}
+                    >
+                      {deletingId === alert.id ? "Removing…" : "Delete"}
+                    </button>
                   </div>
-                  <div className="landing-alerts-card-row">
-                    <span>Travel months</span>
-                    <strong>
-                      {formatMonthWindow(
-                        alert.window_start,
-                        alert.window_end,
-                        alert.travel_months,
-                      )}
-                    </strong>
-                  </div>
-                  <div className="landing-alerts-card-target">
-                    <span>Your target</span>
-                    <strong>{formatTargetPrice(Number(alert.target_price), alert.currency)}</strong>
-                  </div>
-                  <button
-                    type="button"
-                    className="alerts-remove-btn"
-                    disabled={deletingId === alert.id}
-                    onClick={() => void onDelete(alert.id)}
-                  >
-                    {deletingId === alert.id ? "Removing…" : "Delete"}
-                  </button>
                 </article>
               ))}
             </div>

@@ -10,37 +10,32 @@ import { HERO_BACKGROUND_STYLE } from "@/lib/hero";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isFlightsPage = pathname === "/flights";
   const isAuthPage = pathname?.startsWith("/auth");
   const isPaywallPage = pathname === "/paywall";
+  const isMembershipSuccessPage = pathname === "/membership/success";
+  const isChromeLessPage = isPaywallPage || isMembershipSuccessPage;
 
-  if (isFlightsPage || isAuthPage || isPaywallPage) {
+  if (isAuthPage || isChromeLessPage) {
     return (
       <>
         <AttributionCapture />
         {children}
-        {!isAuthPage && !isPaywallPage && (
-          <>
-            <OnboardingHost />
-            <CookieConsent />
-          </>
-        )}
-        {isPaywallPage ? <CookieConsent /> : null}
+        {isChromeLessPage ? <CookieConsent /> : null}
       </>
     );
   }
 
-  const isMetasearchShell = pathname === "/metasearch" || pathname === "/alerts";
-  const isLandingShell = pathname === "/" || isMetasearchShell;
+  const isHomeShell = pathname === "/home" || pathname === "/alerts";
+  const isLandingShell = pathname === "/" || isHomeShell;
 
   return (
     <div
       id="page"
-      className={`site${isLandingShell ? " site--landing" : ""}${isMetasearchShell ? " site--metasearch-shell" : ""}`}
+      className={`site${isLandingShell ? " site--landing" : ""}${isHomeShell ? " site--home-shell" : ""}`}
     >
       <AttributionCapture />
-      {isMetasearchShell ? (
-        <div className="metasearch-shell-bg" style={HERO_BACKGROUND_STYLE} aria-hidden="true" />
+      {isHomeShell ? (
+        <div className="home-shell-bg" style={HERO_BACKGROUND_STYLE} aria-hidden="true" />
       ) : null}
       <Header />
       <main
@@ -50,7 +45,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
-      {!isMetasearchShell && <Footer />}
+      {!isHomeShell && <Footer />}
       <OnboardingHost />
       <CookieConsent />
     </div>

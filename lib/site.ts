@@ -46,7 +46,7 @@ export function getSiteUrl(): string {
 
 export const SITE = {
   name: "Vova Voyage",
-  tagline: "Compare flights and track prices.",
+  tagline: "Business & First class price alerts.",
   get url() {
     return getSiteUrl();
   },
@@ -54,7 +54,7 @@ export const SITE = {
 
 /** Default nav for legal/utility pages. */
 export const NAV_ITEMS = [
-  { label: "Search", href: "/metasearch" },
+  { label: "Search", href: "/home" },
 ] as const;
 
 /** Homepage nav — used only on `/`. */
@@ -64,12 +64,12 @@ export const LANDING_NAV_ITEMS = [
 ] as const;
 
 export const LANDING_FOOTER_TAGLINE =
-  "Search and compare flights across airlines and travel sites.";
+  "Track Business and First class fares across airlines and booking sites.";
 
 export const LANDING_FOOTER_DISCLAIMER =
-  "Vova Voyage compares flight offers from third-party airlines and booking sites. Bookings are completed on the partner site you choose.";
+  "Vova Voyage compares Business and First class offers from third-party airlines and booking sites. Bookings are completed on the partner site you choose.";
 
-export const FOOTER_TAGLINE = "Compare flights and track prices.";
+export const FOOTER_TAGLINE = "Business & First class price alerts.";
 
 export const FOOTER_DISCLAIMER =
-  "Vova Voyage compares flight offers from third-party airlines and booking sites. Bookings are completed on the partner site you choose.";
+  "Vova Voyage compares Business and First class offers from third-party airlines and booking sites. Bookings are completed on the partner site you choose.";

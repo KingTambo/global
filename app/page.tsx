@@ -6,28 +6,28 @@ import { SITE } from "@/lib/site";
 import "./landing-home.css";
 
 const landingDescription =
-  "Search and compare flights across airlines and travel sites, set custom price alerts, and discover great flight deals.";
+  "Track Business and First class fares, set premium cabin price alerts, and get notified when the right deal appears.";
 
 export const metadata: Metadata = {
   ...createMetadata({
-    title: "Compare flights & price alerts",
+    title: "Business & First class price alerts",
     description: landingDescription,
     path: "",
   }),
   title: {
-    absolute: `${SITE.name} | Compare flights & price alerts`,
+    absolute: `${SITE.name} | Business & First class price alerts`,
   },
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: SITE.name,
-    title: `${SITE.name} | Compare flights & price alerts`,
+    title: `${SITE.name} | Business & First class price alerts`,
     description: landingDescription,
     url: SITE.url,
   },
   twitter: {
     card: "summary",
-    title: `${SITE.name} | Compare flights & price alerts`,
+    title: `${SITE.name} | Business & First class price alerts`,
     description: landingDescription,
   },
 };
@@ -38,10 +38,10 @@ export default function LandingHomePage() {
       <section id="search" className="landing-hero" style={HERO_BACKGROUND_STYLE}>
         <div className="landing-hero-inner">
           <div className="landing-hero-copy">
-            <h1 className="landing-hero-title">Find the cheapest flights</h1>
+            <h1 className="landing-hero-title">Business &amp; First class deals</h1>
             <p className="landing-hero-sub">
-              Compare airlines and travel sites in one search, set price alerts, and grab deals the
-              moment fares drop.
+              Watch premium cabin fares across airlines, set your target, and get alerted when prices
+              drop.
             </p>
           </div>
           <LandingSignInSearch />
@@ -51,28 +51,33 @@ export default function LandingHomePage() {
       <section id="price-alerts" className="landing-alerts">
         <div className="landing-alerts-inner">
           <div className="landing-alerts-copy">
-            <p className="landing-alerts-eyebrow">Price alerts</p>
-            <h2 className="landing-alerts-title">Know when fares drop</h2>
+            <p className="landing-alerts-eyebrow">Premium cabin alerts</p>
+            <h2 className="landing-alerts-title">
+              We scan fares across airlines and travel sites
+            </h2>
+            <p className="landing-alerts-lede">
+              Know when Business or First prices drop. We send the alert. You book where you choose.
+            </p>
             <ol className="landing-alerts-steps">
               <li className="landing-alerts-step">
                 <span className="landing-alerts-step-index">01</span>
                 <div>
                   <strong>Choose your route</strong>
-                  <span>Where from, where to, and when.</span>
+                  <span>Where from, where to, and your travel window.</span>
                 </div>
               </li>
               <li className="landing-alerts-step">
                 <span className="landing-alerts-step-index">02</span>
                 <div>
-                  <strong>Set a target price</strong>
-                  <span>The most you want to spend.</span>
+                  <strong>Pick Business, First, or both</strong>
+                  <span>Then set the fare you want to pay.</span>
                 </div>
               </li>
               <li className="landing-alerts-step">
                 <span className="landing-alerts-step-index">03</span>
                 <div>
                   <strong>Get notified</strong>
-                  <span>We notify you when the price drops.</span>
+                  <span>We alert you when a premium cabin hits your target.</span>
                 </div>
               </li>
             </ol>
@@ -81,7 +86,7 @@ export default function LandingHomePage() {
           <div className="landing-alerts-visual" aria-hidden="true">
             <div className="landing-alerts-card">
               <div className="landing-alerts-card-top">
-                <span className="landing-alerts-route">JFK → LHR</span>
+                <span className="landing-alerts-route">JFK → LHR · Business</span>
                 <span className="landing-alerts-live">Watching</span>
               </div>
               <div className="landing-alerts-card-row">
@@ -90,19 +95,19 @@ export default function LandingHomePage() {
               </div>
               <div className="landing-alerts-card-row">
                 <span>Current fare</span>
-                <strong>$468</strong>
+                <strong>$2,890</strong>
               </div>
               <div className="landing-alerts-card-target">
                 <span>Your target</span>
-                <strong>$420</strong>
+                <strong>$2,400</strong>
               </div>
             </div>
 
             <div className="landing-alerts-ping">
               <span className="landing-alerts-ping-dot" />
               <div>
-                <strong>Price drop on JFK → LHR</strong>
-                <span>Price is now $409.</span>
+                <strong>Business drop on JFK → LHR</strong>
+                <span>Fare is now $2,350.</span>
               </div>
             </div>
           </div>

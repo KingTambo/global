@@ -19,11 +19,11 @@ function ArrowIcon() {
   );
 }
 
-const LOGIN_HREF = `/auth/login?next=${encodeURIComponent("/metasearch")}`;
+const LOGIN_HREF = `/auth/login?next=${encodeURIComponent("/home")}`;
 
 type OpenPanel = "origin" | "destination" | null;
 
-/** Looks like metasearch route step; opens login only after both airports are chosen. */
+/** Looks like home route step; opens login only after both airports are chosen. */
 export default function LandingSignInSearch() {
   const router = useRouter();
   const [originDisplay, setOriginDisplay] = useState("");

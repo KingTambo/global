@@ -49,7 +49,7 @@ export async function updateSession(request: NextRequest) {
 
     if (user && (isHome || isAuthPage)) {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/metasearch";
+      redirectUrl.pathname = "/home";
       redirectUrl.search = "";
       const redirectResponse = NextResponse.redirect(redirectUrl);
       copyCookies(supabaseResponse, redirectResponse);

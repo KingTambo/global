@@ -1,48 +1,45 @@
 import type { Metadata } from "next";
-import PersistPendingSearch from "@/components/auth/PersistPendingSearch";
 import FlightSearchWidget from "@/components/landing/FlightSearchWidget";
 import { createMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
 import "../landing-home.css";
 
 const pageDescription =
-  "Search and compare flights across airlines and travel sites, set price alerts, and discover great flight deals.";
+  "Track Business and First class fares, set premium cabin price alerts, and get notified when the right deal appears.";
 
 export const metadata: Metadata = {
   ...createMetadata({
-    title: "Compare flights & price alerts",
+    title: "Business & First class price alerts",
     description: pageDescription,
-    path: "/metasearch",
+    path: "/home",
   }),
   title: {
-    absolute: `${SITE.name} | Compare flights & price alerts`,
+    absolute: `${SITE.name} | Business & First class price alerts`,
   },
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: SITE.name,
-    title: `${SITE.name} | Compare flights & price alerts`,
+    title: `${SITE.name} | Business & First class price alerts`,
     description: pageDescription,
-    url: `${SITE.url}/metasearch`,
+    url: `${SITE.url}/home`,
   },
   twitter: {
     card: "summary",
-    title: `${SITE.name} | Compare flights & price alerts`,
+    title: `${SITE.name} | Business & First class price alerts`,
     description: pageDescription,
   },
 };
 
-export default function MetasearchPage() {
+export default function HomePage() {
   return (
     <article className="landing-page">
-      <PersistPendingSearch />
       <section id="search" className="landing-hero landing-hero--shell">
         <div className="landing-hero-inner">
           <div className="landing-hero-copy">
-            <h1 className="landing-hero-title">Find the cheapest flights</h1>
+            <h1 className="landing-hero-title">Business &amp; First class deals</h1>
             <p className="landing-hero-sub">
-              Compare airlines and travel sites in one search, set price alerts, and grab deals the
-              moment fares drop.
+              Set your route, cabin, and travel window, then get alerted when prices drop.
             </p>
           </div>
           <FlightSearchWidget />

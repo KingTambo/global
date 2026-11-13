@@ -11,7 +11,9 @@ export function createMetadata({
   path?: string;
 }): Metadata {
   const url = `${SITE.url}${path}`;
-  const fullTitle = path ? `${title} | ${SITE.name}` : `${SITE.name} | Compare flights`;
+  const fullTitle = path
+    ? `${title} | ${SITE.name}`
+    : `${SITE.name} | Business & First class price alerts`;
 
   return {
     title: path ? title : undefined,

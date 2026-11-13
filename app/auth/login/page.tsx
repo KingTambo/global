@@ -7,7 +7,7 @@ import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
 function LoginContent() {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/metasearch";
+  const next = searchParams.get("next") || "/home";
   const authError = searchParams.get("error");
 
   return (
@@ -24,7 +24,17 @@ function LoginContent() {
           </Link>
         </div>
 
-        <h1 className="auth-title">Log in</h1>
+        <div className="auth-heading">
+          <img
+            src="/vv-icon.png"
+            alt=""
+            width={48}
+            height={32}
+            className="auth-logo-mark"
+            decoding="async"
+          />
+          <h1 className="auth-title">Log in</h1>
+        </div>
 
         <div className="auth-form">
           {authError ? (

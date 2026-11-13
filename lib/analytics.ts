@@ -49,48 +49,8 @@ export function trackEvent(
   }
 }
 
-function getTrafficSourceParam(): Record<string, string> {
-  const stored = getStoredAttribution();
-  if (!stored?.trafficSource) return {};
-  return { traffic_source: stored.trafficSource };
-}
-
 export function trackCtaClicked(label: string, location: string) {
   trackEvent("cta_clicked", { label, location });
-}
-
-export function trackSearchStarted(
-  source: string,
-  params: {
-    originCode: string;
-    destinationCode: string;
-    tripType: string;
-    passengers: number;
-  },
-) {
-  trackEvent("search_started", {
-    source,
-    origin_code: params.originCode,
-    destination_code: params.destinationCode,
-    trip_type: params.tripType,
-    passengers: params.passengers,
-    ...getTrafficSourceParam(),
-  });
-}
-
-export function trackSearchResultsViewed(params: {
-  originCode: string;
-  destinationCode: string;
-  resultCount: number;
-  inventorySource: string;
-}) {
-  trackEvent("search_results_viewed", {
-    origin_code: params.originCode,
-    destination_code: params.destinationCode,
-    result_count: params.resultCount,
-    inventory_source: params.inventorySource,
-    ...getTrafficSourceParam(),
-  });
 }
 
 function getUtmParams(): Record<string, string> {

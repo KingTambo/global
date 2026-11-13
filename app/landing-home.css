@@ -1,4 +1,4 @@
-/* Flight metasearch homepage */
+/* Flight home / landing search */
 
 .landing-page {
   --font-display: "Plus Jakarta Sans", var(--font-sans);
@@ -84,8 +84,7 @@
 }
 
 .landing-search-bar--stepped .landing-airport-panel,
-.landing-search-bar--stepped .landing-cabin-panel,
-.landing-search-bar--stepped .landing-passengers-panel {
+.landing-search-bar--stepped .landing-cabin-panel {
   max-height: min(280px, 38vh);
   overflow: auto;
   overscroll-behavior: contain;
@@ -133,9 +132,8 @@
 }
 
 .landing-search-field--airport.is-open,
-.landing-search-field--date-slot.is-open,
 .landing-search-field--cabin.is-open,
-.landing-search-field--passengers.is-open {
+.landing-search-field--window.is-open {
   background: transparent;
   box-shadow: none;
   z-index: 6;
@@ -229,368 +227,17 @@
   font-weight: 500;
 }
 
-.landing-passengers-trigger {
-  align-items: center;
-  background: none;
-  border: none;
-  color: inherit;
-  cursor: pointer;
-  display: flex;
-  flex: 1;
-  font: inherit;
-  gap: 10px;
-  min-width: 0;
-  padding: 0;
-  text-align: left;
-  width: 100%;
-}
-
-.landing-passengers-panel {
-  background: #fff;
-  border: 1px solid rgba(13, 46, 82, 0.1);
-  border-radius: 10px;
-  box-shadow: 0 14px 36px rgba(13, 46, 82, 0.14);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  left: 0;
-  padding: 14px;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 10px);
-  z-index: 30;
-}
-
-.landing-passengers-row {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-}
-
-.landing-passengers-row-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.landing-passengers-row-label {
-  color: #1c2227;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.landing-passengers-row-hint {
-  color: #8b949e;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.landing-passengers-stepper {
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  gap: 12px;
-}
-
-.landing-passengers-stepper button {
-  align-items: center;
-  background: #f5f7f9;
-  border: 1px solid #e7e9ec;
-  border-radius: 999px;
-  color: #1c2227;
-  cursor: pointer;
-  display: inline-flex;
-  font-size: 18px;
-  height: 32px;
-  justify-content: center;
-  line-height: 1;
-  width: 32px;
-}
-
-.landing-passengers-stepper button:hover:not(:disabled) {
-  background: #eef2f6;
-}
-
-.landing-passengers-stepper button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.landing-passengers-stepper span {
-  color: #1c2227;
-  font-size: 16px;
-  font-weight: 600;
-  min-width: 20px;
-  text-align: center;
-}
-
-.landing-route-fields,
-.landing-dates-fields {
+.landing-route-fields {
   align-items: stretch;
   display: flex;
   flex: 1 1 0;
   gap: 2px;
   min-width: 0;
   position: relative;
-}
-
-.landing-search-field--window.is-open {
-  background: transparent;
-  box-shadow: none;
-  z-index: 6;
 }
 
 .landing-route-fields .landing-search-field--airport {
   flex: 1 1 0;
-}
-
-.landing-search-field--date-slot {
-  background: none;
-  border: none;
-  color: inherit;
-  flex: 1 1 0;
-  font: inherit;
-  text-align: left;
-}
-
-.landing-dates-value {
-  display: block;
-}
-
-.landing-dates-value.is-placeholder {
-  color: #8b949e;
-  font-weight: 400;
-}
-
-.landing-dates-modal-sheet {
-  max-width: 380px;
-  width: min(100%, 380px);
-}
-
-.landing-dates-modal-sheet .landing-dates-calendar-weekdays {
-  margin-top: 4px;
-}
-
-.landing-dates-modal-sheet .landing-dates-calendar-day {
-  height: 40px;
-}
-
-.landing-trip-toggle {
-  align-items: stretch;
-  display: flex;
-  flex: 1 1 0;
-  gap: 6px;
-  min-width: 0;
-  padding: 4px 2px;
-}
-
-.landing-trip-toggle--inline {
-  margin: 0;
-}
-
-.landing-trip-toggle-btn {
-  background: #fff;
-  border: 1px solid rgba(13, 46, 82, 0.1);
-  border-radius: 999px;
-  color: #5b6570;
-  cursor: pointer;
-  flex: 1 1 0;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  min-height: 44px;
-  padding: 0 10px;
-}
-
-.landing-trip-toggle-btn.is-active {
-  background: #1a5fa8;
-  border-color: #1a5fa8;
-  color: #fff;
-}
-
-.landing-dates-calendar {
-  position: relative;
-}
-
-.landing-dates-calendar-header {
-  margin-bottom: 10px;
-  min-height: 52px;
-  padding-right: 72px;
-}
-
-.landing-dates-calendar-prompt {
-  color: #1c2227;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-  margin: 0 0 6px;
-}
-
-.landing-dates-calendar-summary {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-}
-
-.landing-dates-calendar-summary span {
-  color: #8b949e;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.landing-dates-calendar-summary span.is-set {
-  color: #1a5fa8;
-  font-weight: 600;
-}
-
-.landing-dates-calendar-summary-sep {
-  color: #c5cad0;
-}
-
-.landing-dates-calendar-nav {
-  display: flex;
-  gap: 4px;
-  position: absolute;
-  right: 0;
-  top: 0;
-}
-
-.landing-dates-calendar-nav-btn {
-  align-items: center;
-  background: #f5f7f9;
-  border: 1px solid #e7e9ec;
-  border-radius: 999px;
-  color: #1c2227;
-  cursor: pointer;
-  display: inline-flex;
-  height: 32px;
-  justify-content: center;
-  width: 32px;
-}
-
-.landing-dates-calendar-nav-btn:hover:not(:disabled) {
-  background: #eef2f6;
-}
-
-.landing-dates-calendar-nav-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.35;
-}
-
-.landing-dates-calendar-month-title {
-  color: #1c2227;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin: 0 0 8px;
-  text-align: center;
-}
-
-.landing-dates-calendar-weekdays,
-.landing-dates-calendar-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-
-.landing-dates-calendar-weekdays span {
-  color: #8b949e;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-  padding: 0 0 8px;
-  text-align: center;
-}
-
-.landing-dates-calendar-day {
-  align-items: center;
-  aspect-ratio: 1;
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  color: #1c2227;
-  cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  justify-content: center;
-  position: relative;
-  width: 100%;
-}
-
-.landing-dates-calendar-day span {
-  position: relative;
-  z-index: 1;
-}
-
-.landing-dates-calendar-day.is-outside {
-  visibility: hidden;
-}
-
-.landing-dates-calendar-day.is-disabled {
-  color: #c5cad0;
-  cursor: not-allowed;
-}
-
-.landing-dates-calendar-day:not(.is-disabled):not(.is-outside):hover {
-  background: #f5f7f9;
-}
-
-.landing-dates-calendar-day.is-today:not(.is-departure):not(.is-return) span {
-  align-items: center;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px #1a5fa8;
-  display: inline-flex;
-  height: 28px;
-  justify-content: center;
-  line-height: 28px;
-  width: 28px;
-}
-
-.landing-dates-calendar-day.is-in-range::before {
-  background: #e8f2fa;
-  content: "";
-  inset: 1px 0;
-  position: absolute;
-  z-index: 0;
-}
-
-.landing-dates-calendar-day.is-departure::before,
-.landing-dates-calendar-day.is-return::before {
-  background: #e8f2fa;
-  content: "";
-  inset: 1px 0;
-  position: absolute;
-  z-index: 0;
-}
-
-.landing-dates-calendar-day.is-departure.is-return::before {
-  border-radius: 999px;
-}
-
-.landing-dates-calendar-day.is-departure:not(.is-return)::before {
-  border-radius: 999px 0 0 999px;
-  right: -1px;
-}
-
-.landing-dates-calendar-day.is-return:not(.is-departure)::before {
-  border-radius: 0 999px 999px 0;
-  left: -1px;
-}
-
-.landing-dates-calendar-day.is-departure span,
-.landing-dates-calendar-day.is-return span {
-  align-items: center;
-  background: #1a5fa8;
-  border-radius: 999px;
-  color: #fff;
-  display: inline-flex;
-  height: 30px;
-  justify-content: center;
-  width: 30px;
 }
 
 .landing-airport-panel {
@@ -853,7 +500,7 @@
 }
 
 .alerts-card--active {
-  box-shadow: 0 10px 28px rgba(9, 27, 51, 0.06);
+  box-shadow: none;
 }
 
 .alerts-layout {
@@ -1304,22 +951,148 @@
 }
 
 .alerts-list {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alerts-row {
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(15, 40, 71, 0.08);
+  border-radius: 16px;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 16px 18px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.alerts-row:hover {
+  background: #fafbfd;
+  border-color: rgba(15, 40, 71, 0.14);
+}
+
+.alerts-row-main {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 28px;
+  min-width: 0;
+}
+
+.alerts-row-route-block {
+  align-items: center;
+  display: flex;
+  flex: 0 1 220px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.alerts-row-route {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.alerts-row-status {
+  background: rgba(30, 115, 232, 0.1);
+  border-radius: 999px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 4px 9px;
+  text-transform: capitalize;
+}
+
+.alerts-row-meta {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 28px;
+  margin: 0;
+  min-width: 0;
+}
+
+.alerts-row-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alerts-row-meta-item dt {
+  color: var(--color-text2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.alerts-row-meta-item dd {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alerts-row-aside {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.alerts-row-target {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: right;
+}
+
+.alerts-row-target span {
+  color: var(--color-text2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.alerts-row-target strong {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .alerts-remove-btn {
-  align-self: flex-start;
   background: transparent;
-  border: none;
+  border: 1px solid rgba(209, 67, 67, 0.22);
+  border-radius: 999px;
   color: #d14343;
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  margin-top: 2px;
-  padding: 0;
+  padding: 7px 12px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.alerts-remove-btn:hover:not(:disabled) {
+  background: rgba(209, 67, 67, 0.06);
+  border-color: rgba(209, 67, 67, 0.4);
 }
 
 .alerts-remove-btn:disabled {
@@ -1344,6 +1117,40 @@
     align-items: start;
     flex-direction: column;
   }
+
+  .alerts-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .alerts-row-main {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .alerts-row-route-block {
+    flex: none;
+    width: 100%;
+  }
+
+  .alerts-row-meta {
+    gap: 18px;
+    width: 100%;
+  }
+
+  .alerts-row-aside {
+    border-top: 1px solid rgba(15, 40, 71, 0.06);
+    justify-content: space-between;
+    padding-top: 12px;
+  }
+
+  .alerts-row-target {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1355,6 +1162,10 @@
     display: none;
   }
 
+  .alerts-row-meta {
+    flex-direction: column;
+    gap: 10px;
+  }
 }
 
 /* Price alerts */
@@ -1385,11 +1196,21 @@
 .landing-alerts-title {
   color: var(--color-text);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+
+.landing-alerts-lede {
+  color: #5b6570;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
   margin: 0 0 28px;
+  max-width: 34em;
 }
 
 .landing-alerts-steps {

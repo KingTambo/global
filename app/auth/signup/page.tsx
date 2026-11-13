@@ -7,7 +7,7 @@ import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
 function SignupContent() {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/metasearch";
+  const next = searchParams.get("next") || "/home";
 
   return (
     <div className="auth-screen">
@@ -23,7 +23,17 @@ function SignupContent() {
           </Link>
         </div>
 
-        <h1 className="auth-title">Create your account</h1>
+        <div className="auth-heading">
+          <img
+            src="/vv-icon.png"
+            alt=""
+            width={48}
+            height={32}
+            className="auth-logo-mark"
+            decoding="async"
+          />
+          <h1 className="auth-title">Create your account</h1>
+        </div>
 
         <div className="auth-form">
           <GoogleAuthButton label="Sign up with Google" nextPath={next} />

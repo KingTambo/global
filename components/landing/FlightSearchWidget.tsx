@@ -355,7 +355,7 @@ export function LandingAirportField({
   );
 }
 
-/** Real stepped search used on /metasearch — completes into /alerts. */
+/** Real stepped search used on /home — completes into /alerts. */
 export default function FlightSearchWidget() {
   const router = useRouter();
   const [step, setStep] = useState<SearchStep>("route");

@@ -141,11 +141,11 @@ export default function PaywallPage() {
         <div className="paywall-price-block">
           <p className="paywall-price-label">Annual membership</p>
           <div className="paywall-price-row">
-            <span className="paywall-price">$200</span>
+            <span className="paywall-price">$99</span>
             <span className="paywall-price-unit">/ year</span>
           </div>
           <p className="paywall-price-note">
-            About $17 a month. Less than one fare swing on many premium routes.
+            About $8 a month. Less than one fare swing on many premium routes.
           </p>
         </div>
 

@@ -227,7 +227,7 @@ export const ONBOARDING_ALERT_INTRO = {
   cta: "Start",
 };
 
-/** Shown after the travel questions. Get Started has no extra logic. */
+/** Shown after the travel questions. “Get Started” is what marks onboarding complete. */
 export const ONBOARDING_DONE = {
   kicker: "You’re in",
   headline: "Your premium travel profile is set",

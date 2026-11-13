@@ -23,6 +23,6 @@ Update the same CSS file/component that owns desktop styles. Avoid a separate mo
 - Sticky chrome / search bars must not collide with the on-screen keyboard (inputs scroll into view)
 - Filters and similar drawers: full-bleed width on phone with sticky footer above the home indicator
 
-## Flights reference
+## Bottom sheets / drawers
 
-`/flights` patterns live in `app/flights/flights.css` and `components/flights/FlightsResultsPage.tsx` (`.gf-sheet-backdrop`, bottom sheets, stacked flight cards, full-width tabs).
+Use full-bleed panels with sticky footers on phone (e.g. alert month picker, cabin panels). Prefer existing `.alerts-month-modal` / landing sheet patterns.

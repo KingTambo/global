@@ -12,14 +12,15 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isLanding = pathname === "/";
-  const isMetasearch = pathname === "/metasearch";
+  const isHome = pathname === "/home";
   const isAlerts = pathname === "/alerts";
-  const isMetasearchShell = isMetasearch || isAlerts;
-  const isLandingShell = isLanding || isMetasearchShell;
-  const navItems = isMetasearchShell
+  const isHomeShell = isHome || isAlerts;
+  const isLandingShell = isLanding || isHomeShell;
+  const navItems = isHomeShell
     ? [{ label: "Alerts", href: "/alerts" }]
     : isLanding
       ? LANDING_NAV_ITEMS
@@ -33,6 +34,30 @@ export default function Header() {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!isHomeShell) {
+      setUserEmail(null);
+      return;
+    }
+
+    let cancelled = false;
+    async function loadUser() {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!cancelled) setUserEmail(user?.email ?? null);
+      } catch {
+        if (!cancelled) setUserEmail(null);
+      }
+    }
+    void loadUser();
+    return () => {
+      cancelled = true;
+    };
+  }, [isHomeShell]);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -61,12 +86,12 @@ export default function Header() {
 
   return (
     <header
-      className={`header${isLandingShell ? " header--landing" : ""}${isMetasearchShell ? " header--metasearch" : ""}`}
+      className={`header${isLandingShell ? " header--landing" : ""}${isHomeShell ? " header--home" : ""}`}
       role="banner"
     >
       <div className="header-inner">
         <Link
-          href={isMetasearchShell ? "/metasearch" : "/"}
+          href={isHomeShell ? "/home" : "/"}
           className="logo logo-lockup"
           aria-label={`${SITE.name} Home`}
         >
@@ -102,7 +127,7 @@ export default function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className={isMetasearchShell ? "header-nav-link" : undefined}
+              className={isHomeShell ? "header-nav-link" : undefined}
               aria-current={pathname === item.href ? "page" : undefined}
               onClick={close}
             >
@@ -112,7 +137,7 @@ export default function Header() {
           {isLanding ? (
             <>
               <Link
-                href="/auth/login?next=/metasearch"
+                href="/auth/login?next=/home"
                 className="nav-mobile-cta nav-mobile-cta--text"
                 onClick={() => {
                   close();
@@ -122,7 +147,7 @@ export default function Header() {
                 Log in
               </Link>
               <Link
-                href="/auth/signup?next=/metasearch"
+                href="/auth/signup?next=/home"
                 className="nav-mobile-cta"
                 onClick={() => {
                   close();
@@ -139,21 +164,21 @@ export default function Header() {
           {isLanding ? (
             <>
               <Link
-                href="/auth/login?next=/metasearch"
+                href="/auth/login?next=/home"
                 className="header-login-link"
                 onClick={() => trackCtaClicked("Log in", "header")}
               >
                 Log in
               </Link>
               <Link
-                href="/auth/signup?next=/metasearch"
+                href="/auth/signup?next=/home"
                 className="btn-cta btn-cta--landing"
                 onClick={() => trackCtaClicked("Sign up", "header")}
               >
                 Sign up
               </Link>
             </>
-          ) : isMetasearchShell ? (
+          ) : isHomeShell ? (
             <div className="header-profile" ref={profileRef}>
               <button
                 type="button"
@@ -175,6 +200,11 @@ export default function Header() {
               </button>
               {profileOpen ? (
                 <div className="header-profile-menu" role="menu">
+                  {userEmail ? (
+                    <p className="header-profile-menu-email" role="none" title={userEmail}>
+                      {userEmail}
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     role="menuitem"
@@ -189,14 +219,14 @@ export default function Header() {
             </div>
           ) : (
             <Link
-              href="/auth/login?next=/metasearch"
+              href="/auth/login?next=/home"
               className="btn-cta"
               onClick={() => trackCtaClicked("Sign in", "header")}
             >
               Sign in
             </Link>
           )}
-          {isMetasearchShell ? null : (
+          {isHomeShell ? null : (
             <button
               className="burger"
               id="burger-btn"
