@@ -8,6 +8,11 @@ export const ALERT_CABIN_OPTIONS: Array<{ value: AlertCabinClass; label: string 
   { value: "first", label: "First" },
 ];
 
+export const MAX_ACTIVE_ALERTS = 2;
+
+export const ACTIVE_ALERT_LIMIT_MESSAGE =
+  "You’ve reached the limit of 2 active alerts.";
+
 export type PriceAlert = {
   id: string;
   user_id: string;
@@ -149,6 +154,20 @@ export async function listPriceAlerts(
   }));
 }
 
+export async function countWatchingAlerts(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("price_alerts")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "watching");
+
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function createPriceAlert(
   supabase: SupabaseClient,
   userId: string,
@@ -158,6 +177,11 @@ export async function createPriceAlert(
   const travelMonths = normalizeTravelMonths(input.travelMonths);
   const window = monthsToWindow(travelMonths);
   if (!window) throw new Error("Pick at least one travel month.");
+
+  const watching = await countWatchingAlerts(supabase, userId);
+  if (watching >= MAX_ACTIVE_ALERTS) {
+    throw new Error(ACTIVE_ALERT_LIMIT_MESSAGE);
+  }
 
   const { data, error } = await supabase
     .from("price_alerts")
@@ -178,7 +202,18 @@ export async function createPriceAlert(
     .select("*")
     .single();
 
-  if (error) throw error;
+  if (error) {
+    const message = error.message || "";
+    if (
+      message.includes("active_alert_limit") ||
+      message.includes(ACTIVE_ALERT_LIMIT_MESSAGE) ||
+      message.toLowerCase().includes("limit of 2 active") ||
+      message.toLowerCase().includes("limit of 3 active")
+    ) {
+      throw new Error(ACTIVE_ALERT_LIMIT_MESSAGE);
+    }
+    throw error;
+  }
   return {
     ...(data as PriceAlert),
     cabin_classes: normalizeAlertCabins((data as PriceAlert).cabin_classes),

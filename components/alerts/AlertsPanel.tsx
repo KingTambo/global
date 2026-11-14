@@ -12,6 +12,7 @@ import {
 import AlertMonthRangeField from "@/components/alerts/AlertMonthRangeField";
 import {
   ALERT_CABIN_OPTIONS,
+  MAX_ACTIVE_ALERTS,
   createPriceAlert,
   deletePriceAlert,
   formatAlertCabins,
@@ -323,6 +324,7 @@ export default function AlertsPanel({
   }, []);
 
   const watchingCount = alerts.filter((alert) => alert.status === "watching").length;
+  const atActiveLimit = watchingCount >= MAX_ACTIVE_ALERTS;
   const hasPrefill = Boolean(prefilledOrigin.selection?.iata && prefilledDestination.selection?.iata);
 
   const resetForm = () => {
@@ -398,6 +400,7 @@ export default function AlertsPanel({
   async function onCreate(event: FormEvent) {
     event.preventDefault();
     if (saving) return;
+    if (atActiveLimit) return;
 
     const price = Number(targetPrice);
     if (!origin?.iata || !destination?.iata) {
@@ -457,7 +460,7 @@ export default function AlertsPanel({
 
       // Keep saving=true until paywall mounts so the form stays locked.
       router.replace("/paywall");
-    } catch {
+    } catch (err) {
       setError("Something went wrong. Try again.");
       setSaving(false);
     }
@@ -587,8 +590,8 @@ export default function AlertsPanel({
 
                 {error ? <p className="alerts-form-error">{error}</p> : null}
 
-                <button type="submit" className="alerts-submit" disabled={saving}>
-                  {saving ? "Saving…" : "Set alert"}
+                <button type="submit" className="alerts-submit" disabled={saving || atActiveLimit}>
+                  {saving ? "Saving…" : atActiveLimit ? "Limit reached" : "Set alert"}
                 </button>
               </form>
 
@@ -608,7 +611,7 @@ export default function AlertsPanel({
             <p className="alerts-active-count">
               {loading
                 ? "Loading…"
-                : `${watchingCount} active ${watchingCount === 1 ? "alert" : "alerts"}`}
+                : `${watchingCount} of ${MAX_ACTIVE_ALERTS} active ${watchingCount === 1 ? "alert" : "alerts"}`}
             </p>
           </div>
 

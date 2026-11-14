@@ -56,7 +56,8 @@ export default function LandingHomePage() {
               We scan fares across airlines and travel sites
             </h2>
             <p className="landing-alerts-lede">
-              Know when Business or First prices drop. We send the alert. You book where you choose.
+              We are not a booking platform. Know when Business or First prices drop, get the
+              alert, then book with the airline or site you choose.
             </p>
             <ol className="landing-alerts-steps">
               <li className="landing-alerts-step">
