@@ -7,3 +7,9 @@ out
 .env.local
 .vercel
 data/leads.json
+
+# Local alert/email test leftovers (never commit)
+scripts/send-preview-alert-email.mjs
+scripts/test-alert-search-email.mjs
+scripts/.last-*
+scripts/.book-response.html
