@@ -64,13 +64,10 @@ async function getUserEmail(userId: string): Promise<string | null> {
   return data.user?.email ?? null;
 }
 
-async function markTriggered(alertId: string): Promise<void> {
+/** After email is sent, remove the alert so it disappears from the user's list. */
+async function deleteAlertAfterEmail(alertId: string): Promise<void> {
   const admin = createSupabaseAdminClient();
-  const { error } = await admin
-    .from("price_alerts")
-    .update({ status: "triggered" })
-    .eq("id", alertId)
-    .eq("status", "watching");
+  const { error } = await admin.from("price_alerts").delete().eq("id", alertId);
   if (error) throw error;
 }
 
@@ -152,13 +149,13 @@ async function checkOneAlert(alert: PriceAlert): Promise<PriceAlertCheckSummary[
     bookingUrl,
   });
 
-  await markTriggered(alert.id);
+  await deleteAlertAfterEmail(alert.id);
 
   return {
     alertId: alert.id,
     status: "triggered",
     foundPrice: cheapest.price,
-    message: `Emailed ${email}`,
+    message: `Emailed ${email} and removed alert`,
   };
 }
 

@@ -323,7 +323,8 @@ export default function AlertsPanel({
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   }, []);
 
-  const watchingCount = alerts.filter((alert) => alert.status === "watching").length;
+  const activeAlerts = alerts.filter((alert) => alert.status === "watching");
+  const watchingCount = activeAlerts.length;
   const atActiveLimit = watchingCount >= MAX_ACTIVE_ALERTS;
   const hasPrefill = Boolean(prefilledOrigin.selection?.iata && prefilledDestination.selection?.iata);
 
@@ -617,23 +618,21 @@ export default function AlertsPanel({
 
           {listError ? <p className="alerts-form-error">{listError}</p> : null}
 
-          {!loading && alerts.length === 0 ? (
+          {!loading && activeAlerts.length === 0 ? (
             <div className="alerts-active-empty">
               <p>No active alerts yet.</p>
               <span>Set one above and it will show up here. We’ll email you when the price drops.</span>
             </div>
           ) : null}
 
-          {!loading && alerts.length > 0 ? (
+          {!loading && activeAlerts.length > 0 ? (
             <div className="alerts-list">
-              {alerts.map((alert) => (
+              {activeAlerts.map((alert) => (
                 <article key={alert.id} className="alerts-row alerts-card alerts-card--active">
                   <div className="alerts-row-main">
                     <div className="alerts-row-route-block">
                       <span className="alerts-row-route">{formatAlertRoute(alert)}</span>
-                      <span className="alerts-row-status">
-                        {alert.status === "watching" ? "Watching" : alert.status}
-                      </span>
+                      <span className="alerts-row-status">Watching</span>
                     </div>
                     <dl className="alerts-row-meta">
                       <div className="alerts-row-meta-item">
