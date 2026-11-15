@@ -306,6 +306,7 @@ export default function AlertsPanel({
   const [error, setError] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [openAirport, setOpenAirport] = useState<AirportFieldKey | null>(null);
+  const [confirmAlert, setConfirmAlert] = useState<PriceAlert | null>(null);
 
   const [origin, setOrigin] = useState<AirportSelection | null>(prefilledOrigin.selection);
   const [originDisplay, setOriginDisplay] = useState(prefilledOrigin.display);
@@ -359,6 +360,21 @@ export default function AlertsPanel({
     document.body.classList.remove("alerts-month-modal-open");
     document.documentElement.classList.remove("alerts-month-modal-open");
   }, []);
+
+  useEffect(() => {
+    if (!confirmAlert) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setConfirmAlert(null);
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [confirmAlert]);
 
   useEffect(() => {
     if (!hasPrefill) return;
@@ -448,6 +464,7 @@ export default function AlertsPanel({
           currency: "USD",
         });
         setAlerts((prev) => [created, ...prev]);
+        setConfirmAlert(created);
         resetForm();
         setSaving(false);
         return;
@@ -488,6 +505,61 @@ export default function AlertsPanel({
 
   return (
     <>
+      {confirmAlert ? (
+        <div className="alerts-confirm" role="presentation">
+          <button
+            type="button"
+            className="alerts-confirm-backdrop"
+            aria-label="Close"
+            onClick={() => setConfirmAlert(null)}
+          />
+          <div
+            className="alerts-confirm-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="alerts-confirm-title"
+          >
+            <button
+              type="button"
+              className="alerts-confirm-close"
+              aria-label="Close"
+              onClick={() => setConfirmAlert(null)}
+            >
+              ×
+            </button>
+            <p id="alerts-confirm-title" className="alerts-confirm-title">
+              Alert set
+            </p>
+            <p className="alerts-confirm-route">{formatAlertRoute(confirmAlert)}</p>
+            <dl className="alerts-confirm-meta">
+              <div>
+                <dt>Cabin</dt>
+                <dd>{formatAlertCabins(confirmAlert.cabin_classes)}</dd>
+              </div>
+              <div>
+                <dt>Travel</dt>
+                <dd>
+                  {formatMonthWindow(
+                    confirmAlert.window_start,
+                    confirmAlert.window_end,
+                    confirmAlert.travel_months,
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Target</dt>
+                <dd>
+                  {formatTargetPrice(Number(confirmAlert.target_price), confirmAlert.currency)}
+                </dd>
+              </div>
+            </dl>
+            <p className="alerts-confirm-note">
+              We’ll email you when a fare matches your target.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <section className="landing-hero landing-hero--shell landing-alerts-page" aria-label="Create alert">
         <div className="landing-hero-inner">
           <div className="landing-hero-copy">

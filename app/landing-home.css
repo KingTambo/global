@@ -900,6 +900,130 @@
   margin: 0;
 }
 
+.alerts-confirm {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 90;
+}
+
+.alerts-confirm-backdrop {
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  background: rgba(9, 27, 51, 0.22);
+  border: none;
+  cursor: pointer;
+  inset: 0;
+  padding: 0;
+  position: absolute;
+}
+
+.alerts-confirm-sheet {
+  animation: alerts-confirm-in 180ms ease-out;
+  background: #fff;
+  border: 1px solid rgba(15, 40, 71, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(9, 27, 51, 0.16);
+  max-width: 340px;
+  padding: 22px 22px 20px;
+  position: relative;
+  width: min(100%, 340px);
+  z-index: 1;
+}
+
+@keyframes alerts-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.alerts-confirm-close {
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: var(--color-text2);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 22px;
+  height: 32px;
+  justify-content: center;
+  left: 10px;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  top: 10px;
+  width: 32px;
+}
+
+.alerts-confirm-close:hover {
+  color: var(--color-text);
+}
+
+.alerts-confirm-title {
+  color: var(--color-text2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 8px 0 10px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.alerts-confirm-route {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.alerts-confirm-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.alerts-confirm-meta > div {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.alerts-confirm-meta dt {
+  color: var(--color-text2);
+  font-size: 13px;
+}
+
+.alerts-confirm-meta dd {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  text-align: right;
+}
+
+.alerts-confirm-note {
+  border-top: 1px solid rgba(15, 40, 71, 0.08);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
+  padding-top: 14px;
+  text-align: center;
+}
+
 .alerts-form-success {
   color: #1a5fa8;
   font-size: 13px;
