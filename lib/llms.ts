@@ -9,8 +9,8 @@ export function buildLlmsTxt(): string {
   const lines = [
     `# ${SITE.name}`,
     "",
-    `${SITE.name} helps people track Business and First class fares, set premium cabin`,
-    "price alerts, and get notified when deals drop across airlines and booking sites.",
+    `${SITE.name} helps people watch flight fares, set price alerts,`,
+    "and get notified when deals drop across airlines and booking sites.",
     "",
     "## Main pages",
     formatRoute("Homepage", "/"),

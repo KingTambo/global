@@ -19,6 +19,7 @@ import {
 } from "@/lib/airport-search";
 import {
   ALERT_CABIN_OPTIONS,
+  formatAlertCabins,
   sortMonthValues,
   type AlertCabinClass,
 } from "@/lib/price-alerts";
@@ -80,9 +81,7 @@ function SeatIcon() {
 
 function formatCabinSelection(cabins: AlertCabinClass[]): string {
   if (cabins.length === 0) return "Select cabin";
-  if (cabins.includes("business") && cabins.includes("first")) return "Business & First";
-  if (cabins.includes("business")) return "Business";
-  return "First";
+  return formatAlertCabins(cabins);
 }
 
 function LandingCabinMultiField({
@@ -141,7 +140,7 @@ function LandingCabinMultiField({
 
       {open ? (
         <div className="landing-cabin-panel landing-cabin-panel--multi" role="listbox" aria-multiselectable="true" aria-label="Cabin class">
-          <p className="landing-cabin-hint">Select one or both</p>
+          <p className="landing-cabin-hint">Select one or more</p>
           <ul>
             {ALERT_CABIN_OPTIONS.map((option) => {
               const selected = cabinClasses.includes(option.value);

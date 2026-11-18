@@ -207,29 +207,29 @@ function AlertAirportField({
 function ExamplePreview() {
   return (
     <div className="alerts-preview" aria-hidden="true">
-      <div className="landing-alerts-card alerts-card alerts-card--example">
+      <div className="landing-alerts-card alerts-card alerts-card--example alerts-card--economy">
         <div className="landing-alerts-card-top">
           <span className="landing-alerts-route">JFK → LHR</span>
           <span className="landing-alerts-live">Example</span>
         </div>
         <div className="landing-alerts-card-row">
           <span>Cabin</span>
-          <strong>Business & First</strong>
+          <strong>Economy</strong>
         </div>
         <div className="landing-alerts-card-row">
           <span>Travel months</span>
-          <strong>Apr – May</strong>
+          <strong>Apr to May</strong>
         </div>
         <div className="landing-alerts-card-target">
           <span>Your target</span>
-          <strong>$2,400</strong>
+          <strong>$200</strong>
         </div>
       </div>
-      <div className="landing-alerts-ping">
+      <div className="landing-alerts-ping landing-alerts-ping--economy">
         <span className="landing-alerts-ping-dot" />
         <div>
-          <strong>Business fare drop on JFK → LHR</strong>
-          <span>Price is now $2,180.</span>
+          <strong>Economy fare drop on JFK → LHR</strong>
+          <span>Price is now $54.</span>
         </div>
       </div>
     </div>
@@ -429,7 +429,7 @@ export default function AlertsPanel({
       return;
     }
     if (cabinClasses.length === 0) {
-      setError("Choose Business, First, or both.");
+      setError("Choose at least one cabin.");
       return;
     }
     if (!Number.isFinite(price) || price <= 0) {
@@ -564,8 +564,7 @@ export default function AlertsPanel({
         <div className="landing-hero-inner">
           <div className="landing-hero-copy">
             <p className="landing-hero-sub">
-              Watch Business and First Class fares on your route, set a target, and get notified when
-              prices drop.
+              Watch fares on your route, set a target, and get notified when prices drop.
             </p>
           </div>
 
@@ -629,7 +628,7 @@ export default function AlertsPanel({
                       );
                     })}
                   </div>
-                  <p className="alerts-cabin-hint">Select one or both premium cabins.</p>
+                  <p className="alerts-cabin-hint">Select one or more cabins.</p>
                 </div>
 
                 <AlertMonthRangeField

@@ -13,7 +13,7 @@ export function createMetadata({
   const url = `${SITE.url}${path}`;
   const fullTitle = path
     ? `${title} | ${SITE.name}`
-    : `${SITE.name} | Business & First class price alerts`;
+    : `${SITE.name} | Flight price alerts`;
 
   return {
     title: path ? title : undefined,

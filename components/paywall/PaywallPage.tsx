@@ -16,7 +16,7 @@ const PERKS: { text: ReactNode }[] = [
   {
     text: (
       <>
-        Catch <Em>Business</Em> and <Em>First</Em> <Em>drops</Em> before they disappear
+        Catch <Em>fare drops</Em> before they disappear
       </>
     ),
   },
@@ -30,7 +30,7 @@ const PERKS: { text: ReactNode }[] = [
   {
     text: (
       <>
-        Save <Em>hundreds</Em> to <Em>thousands</Em> on a single premium booking
+        Save <Em>hundreds</Em> on a single well timed booking
       </>
     ),
   },
@@ -135,7 +135,7 @@ export default function PaywallPage() {
 
         <p className="paywall-kicker">Vova Voyage Member</p>
         <p className="paywall-line">
-          One membership to watch premium fares, hit your target, and book when the drop is real.
+          One membership to watch fares, hit your target, and book when the drop is real.
         </p>
 
         <div className="paywall-price-block">
@@ -145,13 +145,13 @@ export default function PaywallPage() {
             <span className="paywall-price-unit">/ year</span>
           </div>
           <p className="paywall-price-note">
-            About $8 a month. Less than one fare swing on many premium routes.
+            About $8 a month. Less than one fare swing on many routes.
           </p>
         </div>
 
         <div className="paywall-savings">
-          <strong>Members save far more than $200</strong>
-          <span>One well timed Business or First booking can cover the year.</span>
+          <strong>Members save far more than $300</strong>
+          <span>One well timed booking can cover the year.</span>
         </div>
 
         <ul className="paywall-perks">

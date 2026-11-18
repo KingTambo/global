@@ -81,7 +81,7 @@ export function buildPriceAlertHtml(input: PriceAlertEmailInput): string {
           </tr>
           <tr>
             <td style="padding:12px 28px 24px;font-family:${font};font-size:15px;line-height:1.55;font-weight:400;color:#292524;">
-              We found a ${escapeHtml(cabin)} fare at or below the price you’re watching. Open it before the price moves.
+              We found a fare at or below the price you’re watching. Open it before the price moves.
             </td>
           </tr>
           <tr>
@@ -124,7 +124,7 @@ export function buildPriceAlertHtml(input: PriceAlertEmailInput): string {
           <tr>
             <td style="padding:0 28px 28px;font-family:${font};font-size:12px;line-height:1.5;color:#57534e;border-top:1px solid #ece4d8;">
               <div style="padding-top:18px;font-family:${font};color:#57534e;">
-                You’re receiving this because you set a price alert on ${escapeHtml(SITE.name)}. Fares change quickly — confirm the live price before you book.
+                You’re receiving this because you set a price alert on ${escapeHtml(SITE.name)}. Fares change quickly, so confirm the live price before you book.
               </div>
             </td>
           </tr>

@@ -8,7 +8,8 @@ export function getSerpApiKey(): string | undefined {
 }
 
 /** Google Flights travel_class: 1 economy, 2 premium, 3 business, 4 first */
-export function cabinToTravelClass(cabins: AlertCabinClass[]): "3" | "4" {
+export function cabinToTravelClass(cabins: AlertCabinClass[]): "1" | "3" | "4" {
+  if (cabins.includes("economy")) return "1";
   if (cabins.includes("business")) return "3";
   return "4";
 }
@@ -42,7 +43,7 @@ export type SearchFlightsInput = {
   departureId: string;
   arrivalId: string;
   outboundDate: string;
-  travelClass: "3" | "4";
+  travelClass: "1" | "3" | "4";
   currency?: string;
 };
 

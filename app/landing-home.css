@@ -521,6 +521,34 @@
   background: rgba(255, 255, 255, 0.92);
 }
 
+.alerts-card--economy {
+  background:
+    linear-gradient(165deg, rgba(56, 189, 168, 0.08), rgba(255, 255, 255, 0.96) 42%),
+    #fff;
+  border-color: rgba(15, 120, 110, 0.12);
+}
+
+.alerts-card--economy .landing-alerts-live {
+  background: rgba(15, 140, 120, 0.12);
+  color: #0f7a6a;
+}
+
+.alerts-card--economy .landing-alerts-card-target {
+  background: rgba(15, 140, 120, 0.08);
+}
+
+.alerts-card--economy .landing-alerts-card-target strong {
+  color: #0f7a6a;
+}
+
+.landing-alerts-ping--economy {
+  background: rgba(12, 72, 68, 0.92);
+}
+
+.landing-alerts-ping--economy .landing-alerts-ping-dot {
+  background: #3ecfba;
+}
+
 .alerts-card {
   position: relative;
 }
@@ -751,7 +779,7 @@
 .alerts-cabin-toggles {
   display: grid;
   gap: 8px;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .alerts-cabin-toggle {

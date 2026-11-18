@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type PriceAlertStatus = "watching" | "paused" | "triggered";
-export type AlertCabinClass = "business" | "first";
+export type AlertCabinClass = "economy" | "business" | "first";
 
 export const ALERT_CABIN_OPTIONS: Array<{ value: AlertCabinClass; label: string }> = [
+  { value: "economy", label: "Economy" },
   { value: "business", label: "Business" },
   { value: "first", label: "First" },
 ];
@@ -104,9 +105,9 @@ export function formatTravelMonths(months: string[]): string {
     const start = parts[0];
     const end = parts[parts.length - 1];
     if (start.year === end.year) {
-      return `${start.label} – ${end.label} ${start.year}`;
+      return `${start.label} to ${end.label} ${start.year}`;
     }
-    return `${start.label} ${start.year} – ${end.label} ${end.year}`;
+    return `${start.label} ${start.year} to ${end.label} ${end.year}`;
   }
 
   const years = new Set(parts.map((part) => part.year));
@@ -120,9 +121,8 @@ export function formatTravelMonths(months: string[]): string {
 export function normalizeAlertCabins(
   value: string[] | null | undefined,
 ): AlertCabinClass[] {
-  const allowed = new Set<AlertCabinClass>(["business", "first"]);
-  const next = (value ?? []).filter((item): item is AlertCabinClass =>
-    allowed.has(item as AlertCabinClass),
+  const next = ALERT_CABIN_OPTIONS.map((option) => option.value).filter((item) =>
+    (value ?? []).includes(item),
   );
   return next.length > 0 ? next : ["business", "first"];
 }
@@ -131,9 +131,10 @@ export function formatAlertCabins(cabins: AlertCabinClass[]): string {
   const labels = ALERT_CABIN_OPTIONS.filter((option) => cabins.includes(option.value)).map(
     (option) => option.label,
   );
-  if (labels.length === 0) return "Business & First";
-  if (labels.length === 2) return "Business & First";
-  return labels[0];
+  if (labels.length === 0) return "Cabin";
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} & ${labels[1]}`;
+  return `${labels.slice(0, -1).join(", ")} & ${labels[labels.length - 1]}`;
 }
 
 export async function listPriceAlerts(

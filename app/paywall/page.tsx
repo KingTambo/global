@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   ...createMetadata({
     title: "Member access",
-    description: "Unlock Business and First Class price alerts on Vova Voyage.",
+    description: "Unlock flight price alerts on Vova Voyage.",
     path: "/paywall",
   }),
   title: {

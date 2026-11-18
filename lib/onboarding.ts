@@ -10,15 +10,16 @@ export type OnboardingQuestion = {
   options: { value: string; label: string }[];
 };
 
-/** Travel profile questions for Business and First Class flyers. */
+/** Travel profile questions for fare watchers. */
 export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   {
     id: "cabinHome",
     prompt: "Where do you usually sit when you fly?",
     options: [
-      { value: "business", label: "Business, that’s my default" },
-      { value: "first", label: "First, when I can get it" },
-      { value: "mix", label: "A mix of Business and First" },
+      { value: "economy", label: "Economy, that’s my default" },
+      { value: "business", label: "Business, when I can get it" },
+      { value: "first", label: "First, when the fare is right" },
+      { value: "mix", label: "A mix, depends on the trip" },
     ],
   },
   {
@@ -38,7 +39,7 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "monthly_plus", label: "At least once a month" },
       { value: "few_year", label: "A few times a year" },
       { value: "seasonal", label: "Seasonal spikes, then quieter stretches" },
-      { value: "rare_premium", label: "Not that often, but when I fly it has to be premium" },
+      { value: "rare", label: "Not that often, but I still watch for deals" },
     ],
   },
   {
@@ -47,7 +48,7 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     options: [
       { value: "long_haul", label: "Long haul, overnight and intercontinental" },
       { value: "medium", label: "Medium haul, a few hours in the air" },
-      { value: "short", label: "Short hops, but I still want the cabin" },
+      { value: "short", label: "Short hops" },
       { value: "all", label: "All of them, I don’t like settling" },
     ],
   },
@@ -56,14 +57,14 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     prompt: "How do you usually build your itinerary?",
     options: [
       { value: "nonstop", label: "Nonstop whenever it’s available" },
-      { value: "one_stop_ok", label: "One stop is fine if the cabin and timing are better" },
-      { value: "flexible", label: "Flexible, I’ll connect for the right product" },
+      { value: "one_stop_ok", label: "One stop is fine if the price and timing are better" },
+      { value: "flexible", label: "Flexible, I’ll connect for the right fare" },
       { value: "open_jaw", label: "Open jaw or multi city more often than not" },
     ],
   },
   {
     id: "bookingLead",
-    prompt: "When do you typically lock in premium seats?",
+    prompt: "When do you typically lock in your tickets?",
     options: [
       { value: "early", label: "Early, months ahead when inventory looks good" },
       { value: "sweet_spot", label: "In the sweet spot, a few weeks out" },
@@ -73,10 +74,10 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   },
   {
     id: "priorityCabin",
-    prompt: "What matters most once you’re in the cabin?",
+    prompt: "What matters most once you’re on the plane?",
     options: [
-      { value: "lie_flat", label: "A real lie flat and actual sleep" },
-      { value: "privacy", label: "Privacy, a suite feel, fewer interruptions" },
+      { value: "value", label: "Getting a fair price for the trip" },
+      { value: "comfort", label: "Comfort and space to settle in" },
       { value: "service", label: "Service and the little details done well" },
       { value: "arrive_fresh", label: "Landing ready, not wrecked" },
     ],
@@ -98,12 +99,12 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
       { value: "one_family", label: "One airline family, I’m pretty locked in" },
       { value: "two_families", label: "I bounce between a couple of families" },
       { value: "status_driven", label: "Wherever my status and benefits are strongest" },
-      { value: "open", label: "Open, I chase the best cabin and fare" },
+      { value: "open", label: "Open, I chase the best fare" },
     ],
   },
   {
     id: "pointsCash",
-    prompt: "How do you usually pay for Business and First?",
+    prompt: "How do you usually pay for flights?",
     options: [
       { value: "cash", label: "Mostly cash fares" },
       { value: "points", label: "Mostly points and miles" },
@@ -113,12 +114,12 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   },
   {
     id: "dealTrigger",
-    prompt: "What makes you actually hit book on a premium fare?",
+    prompt: "What makes you actually hit book?",
     options: [
       { value: "price_drop", label: "A clear price drop on my route" },
-      { value: "cabin_product", label: "The right hard product, seat and suite" },
       { value: "schedule", label: "The schedule lining up perfectly" },
       { value: "bundle", label: "The whole package feeling worth it" },
+      { value: "rare_find", label: "When it feels like a rare find" },
     ],
   },
   {
@@ -133,7 +134,7 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   },
   {
     id: "companion",
-    prompt: "Who are you usually flying with in premium?",
+    prompt: "Who are you usually flying with?",
     options: [
       { value: "solo", label: "Solo most of the time" },
       { value: "partner", label: "With a partner" },
@@ -145,8 +146,8 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     id: "seatMap",
     prompt: "What do you hunt for on the seat map?",
     options: [
-      { value: "window_suite", label: "Window suite or most private seat" },
-      { value: "aisle_access", label: "Direct aisle access, always" },
+      { value: "window", label: "Window seat" },
+      { value: "aisle_access", label: "Aisle access, always" },
       { value: "quiet_zone", label: "Quiet zone, away from galleys" },
       { value: "together", label: "Seats together if I’m not flying alone" },
     ],
@@ -156,14 +157,14 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     prompt: "How do you feel about overnight long haul?",
     options: [
       { value: "prefer", label: "I prefer it, sleep and land ready" },
-      { value: "fine", label: "Fine if the cabin is right" },
+      { value: "fine", label: "Fine if the fare is right" },
       { value: "daytime", label: "I’d rather fly daytime when I can" },
       { value: "avoid", label: "I avoid red eyes unless I have to" },
     ],
   },
   {
     id: "regionFocus",
-    prompt: "Where are most of your premium trips headed?",
+    prompt: "Where are most of your trips headed?",
     options: [
       { value: "transatlantic", label: "Transatlantic" },
       { value: "asia", label: "Asia Pacific" },
@@ -183,21 +184,21 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
   },
   {
     id: "painPoint",
-    prompt: "What frustrates you most about booking premium?",
+    prompt: "What frustrates you most about booking flights?",
     options: [
       { value: "volatility", label: "Fares jumping around with no warning" },
       { value: "inventory", label: "Good seats disappearing overnight" },
-      { value: "comparison", label: "Comparing cabins across airlines forever" },
+      { value: "comparison", label: "Comparing options across sites forever" },
       { value: "timing", label: "Never knowing if I should wait or book now" },
     ],
   },
   {
     id: "valueSignal",
-    prompt: "When does a Business or First fare feel like a win?",
+    prompt: "When does a fare feel like a win?",
     options: [
       { value: "under_usual", label: "When it’s meaningfully under my usual spend" },
       { value: "better_product", label: "When I get a better product at a fair price" },
-      { value: "same_day", label: "When timing and cabin both click" },
+      { value: "same_day", label: "When timing and price both click" },
       { value: "rare_find", label: "When it feels like a rare find I almost missed" },
     ],
   },
@@ -205,17 +206,17 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     id: "helpMost",
     prompt: "What should we optimize for you first?",
     options: [
-      { value: "price_watch", label: "Catching Business and First price drops" },
+      { value: "price_watch", label: "Catching price drops on my routes" },
       { value: "route_focus", label: "Watching my key routes closely" },
       { value: "timing", label: "Helping me time when to book" },
-      { value: "cabin_quality", label: "Prioritizing cabin quality, not just price" },
+      { value: "value", label: "Finding the best value, not just the lowest price" },
     ],
   },
 ];
 
 export const ONBOARDING_BRIDGE = {
   headline: "You’re building a sharper travel profile.",
-  line: "The more we know about how you fly premium, the better we can watch the routes that matter.",
+  line: "The more we know about how you fly, the better we can watch the routes that matter.",
   cta: "Continue",
 };
 
@@ -230,8 +231,8 @@ export const ONBOARDING_ALERT_INTRO = {
 /** Shown after the travel questions. “Get Started” is what marks onboarding complete. */
 export const ONBOARDING_DONE = {
   kicker: "You’re in",
-  headline: "Your premium travel profile is set",
-  line: "We’ll use this to watch Business and First the way you actually fly.",
+  headline: "Your travel profile is set",
+  line: "We’ll use this to watch fares the way you actually fly.",
   cta: "Get Started",
 };
 
