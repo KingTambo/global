@@ -23,7 +23,7 @@ export function getSiteUrl(): string {
 }
 
 export const SITE = {
-  name: "Semi-Private Metasearch",
+  name: "Semi-Private Booking",
   tagline: "Scheduled semi-private, by the seat.",
   get url() {
     return getSiteUrl();
@@ -34,7 +34,7 @@ export const SITE = {
 export const LANDING_NAV_ITEMS: readonly { label: string; href: string }[] = [];
 
 export const LANDING_FOOTER_TAGLINE =
-  "Compare scheduled US semi-private flights by the seat.";
+  "Book scheduled US semi-private flights by the seat.";
 
 export const LANDING_FOOTER_DISCLAIMER =
-  "Semi-Private Metasearch helps you compare scheduled by-the-seat flights from carriers like JSX, Aero, Tradewind, Blade, and Surf Air. Not whole-aircraft charters.";
+  "Semi-Private Booking helps you book scheduled by-the-seat flights from carriers like JSX, Aero, Tradewind, Blade, and Surf Air. Not whole-aircraft charters.";

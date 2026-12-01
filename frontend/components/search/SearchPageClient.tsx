@@ -33,7 +33,7 @@ export default function SearchPageClient({ query }: { query: SearchQuery }) {
         <div className="search-page-inner">
           <div className="search-page-count">
             <h1 className="search-page-title">
-              {summary ?? "Enter a route and date to compare semi-private flights."}
+              {summary ?? "Enter a route and date to book semi-private flights."}
             </h1>
             {summary ? <p>{flights.length} results</p> : null}
           </div>

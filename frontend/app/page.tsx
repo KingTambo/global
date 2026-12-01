@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 import "./landing-home.css";
 
 const landingDescription =
-  "Compare scheduled US semi-private flights by the seat—JSX, Aero, Tradewind, Blade, and Surf Air on 8–30 seat jets and turboprops.";
+  "Book scheduled US semi-private flights by the seat—JSX, Aero, Tradewind, Blade, and Surf Air on 8–30 seat jets and turboprops.";
 
 export const metadata: Metadata = {
   ...createMetadata({

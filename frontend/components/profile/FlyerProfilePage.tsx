@@ -187,7 +187,7 @@ export default function FlyerProfilePage() {
                           );
                         }}
                       >
-                        Search
+                        Book
                       </button>
                       <button
                         type="button"

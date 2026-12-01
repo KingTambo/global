@@ -18,7 +18,7 @@ export default function SearchResults({ flights }: { flights: MockFlightOffer[] 
   if (flights.length === 0) {
     return (
       <div className="search-empty">
-        <p>No flights to compare yet.</p>
+        <p>No flights to book yet.</p>
         <span>Choose a private terminal route and date above.</span>
       </div>
     );
@@ -92,7 +92,7 @@ export default function SearchResults({ flights }: { flights: MockFlightOffer[] 
                   <BookmarkIcon filled={saved} />
                 </button>
                 <button type="button" className="search-result-select">
-                  Select
+                  Book
                 </button>
               </div>
             </div>

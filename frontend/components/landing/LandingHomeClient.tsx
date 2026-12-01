@@ -32,7 +32,7 @@ export default function LandingHomeClient() {
               />
               <span className="sr-only">{SITE.name}</span>
             </h1>
-            <p className="landing-hero-sub">Compare scheduled semi-private flights across the US.</p>
+            <p className="landing-hero-sub">Book scheduled semi-private flights across the US.</p>
           </div>
           <LandingSignInSearch />
         </div>

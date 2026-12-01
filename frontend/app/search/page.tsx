@@ -20,8 +20,8 @@ export async function generateMetadata({
     ? `${query.from} → ${query.to} semi-private flights`
     : "Search semi-private flights";
   const description = hasRoute
-    ? `Compare by-the-seat semi-private flights from ${query.from} to ${query.to}.`
-    : "Compare scheduled US semi-private flights by the seat.";
+    ? `Book by-the-seat semi-private flights from ${query.from} to ${query.to}.`
+    : "Book scheduled US semi-private flights by the seat.";
 
   return {
     ...createMetadata({

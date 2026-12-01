@@ -10,10 +10,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   description:
-    "Compare scheduled US semi-private flights by the seat—JSX, Aero, Tradewind, Blade, and Surf Air.",
+    "Book scheduled US semi-private flights by the seat—JSX, Aero, Tradewind, Blade, and Surf Air.",
   title: {
-    default: "Semi-Private Metasearch | Fly by the seat.",
-    template: "%s | Semi-Private Metasearch",
+    default: "Semi-Private Booking | Fly by the seat.",
+    template: "%s | Semi-Private Booking",
   },
   icons: {
     icon: [
