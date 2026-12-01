@@ -4,12 +4,7 @@ out
 *.log
 .env
 .env*.local
-.env.local
-.vercel
-data/leads.json
-
-# Local alert/email test leftovers (never commit)
-scripts/send-preview-alert-email.mjs
-scripts/test-alert-search-email.mjs
-scripts/.last-*
-scripts/.book-response.html
+frontend/node_modules
+frontend/.next
+frontend/out
+frontend/tsconfig.tsbuildinfo

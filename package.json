@@ -1,34 +1,10 @@
 {
-  "name": "vova-voyage-gen",
-  "version": "0.1.0",
+  "name": "semi-private-metasearch",
   "private": true,
-  "engines": {
-    "node": "22.x"
-  },
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
-    "start": "next start",
-    "lint": "next lint",
-    "generate:favicons": "node scripts/generate-favicons.mjs"
-  },
-  "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.117.2",
-    "libphonenumber-js": "^1.13.14",
-    "next": "^16.3.8",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "resend": "^6.38.1",
-    "stripe": "^23.1.0",
-    "zod": "^4.6.5"
-  },
-  "devDependencies": {
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "sharp": "^0.35.5",
-    "to-ico": "^1.1.5",
-    "typescript": "^5.7.0"
+    "dev": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm run start --prefix frontend",
+    "lint": "npm run lint --prefix frontend"
   }
 }
